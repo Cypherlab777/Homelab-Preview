@@ -26,7 +26,7 @@ L'objectif est de concevoir une infrastructure réseau redondante, d'assurer la 
 
 ## Network Topology
 
-![Cisco Baseline Network Topology](/../../../Diagrams/Baseline/cisco-baseline.png)
+![Cisco Baseline Network Topology](../../../Diagrams/Baseline/cisco-baseline.png)
 
 *Cisco collapsed-core architecture with HSRPv2 gateway redundancy,
 Rapid-PVST+ root bridge alignment and redundant access-layer connectivity.*
