@@ -231,8 +231,6 @@ The `show ntp associations` output confirms that SW-DC2 was selected as the syst
 
 SW-DC1 was also reachable as an alternative NTP source.
 
-The direct association with pfSense displayed a reachability value of zero at the time of the capture and requires further verification.
-
 Multiple NTP sources are configured to provide alternative time references and support consistent event timestamps across the infrastructure.
 
 The switch uses Central European Time (CET) with automatic daylight saving time adjustment (CEST).
