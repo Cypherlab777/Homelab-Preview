@@ -158,7 +158,7 @@ Le support Grandstream a confirmé qu'un ajustement de compatibilité serait int
 
 **Rapport de troubleshooting**
 
-[OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](/Troubleshooting/OSPF/README.md)
+[OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](../../../../../Troubleshooting/2026-11-18-ospf-exstart/README.md)
 
 ---
 
