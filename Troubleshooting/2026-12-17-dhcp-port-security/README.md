@@ -25,7 +25,23 @@
 | Résolution | Suppression des entrées de la table d'adresses MAC et de Port Security. |
 | Validation | Attribution DHCP réussie sur Gi1/0/13 et stabilisation du compteur de violations. |
 
-## 1. Environnement réseau
+
+## 1. Network Environment
+
+The incident occurred during connectivity tests on a Cisco Catalyst 2960-X access switch (SW-A1), following the implementation of Port Security within a multi-vendor OSPF architecture.
+
+The client workstation was connected through a USB-to-Ethernet adapter and moved between several access ports assigned to VLAN 110 (USERS).
+
+Port Security was configured with sticky MAC address learning, a maximum of one secure MAC address per interface and the `restrict` violation mode.
+
+DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting as the default gateway for the subnet.
+
+### DHCP Failure and Port Security Violations
+
+![DHCP Failure and Port Security Troubleshooting](./Images/DHCP-Port-Security-EN.png)
+
+*Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
+
 
 | Composant | Configuration / Rôle |
 |---|---|
