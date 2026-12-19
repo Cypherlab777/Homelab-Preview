@@ -25,6 +25,7 @@ This architecture introduces Layer 3 routed links, distribution switch managemen
 - Inter-VLAN routing and DHCP services on the Catalyst 3850 switches.
 - OSPF failover validation during a link failure.
 - Investigation of OSPF interoperability and asymmetric routing issues.
+- Investigation of OSPF interoperability, asymmetric routing and DHCP issues caused by Port Security violations.
 
 ---
 
@@ -183,6 +184,22 @@ Separating the management network from the transit network, combined with the us
 **Full Investigation Report**
 
 [Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../Troubleshooting/2026-12-10-asymmetric-routing/README.md)
+
+### DHCP Failure and Port Security Violations
+
+During connectivity testing on SW-A1, a client workstation failed to obtain an IP address through DHCP after being moved between several access ports within VLAN 110.
+
+The investigation involved Wireshark packet captures, MAC address table analysis, sticky MAC address verification and Port Security violation counters.
+
+The root cause was a sticky MAC address that remained associated with a previous access port. Port Security, operating in `restrict` mode, discarded incoming frames from the same MAC address on the new interface while keeping the port operational.
+
+Clearing the relevant MAC address and Port Security entries allowed the switch to relearn the client's MAC address on the new interface.
+
+Successful DHCP DORA exchanges and stable violation counters confirmed the resolution.
+
+**Full Investigation Report**
+
+[DHCP Failure Caused by Port Security Violations — Cisco Catalyst 2960-X](../../../Troubleshooting/DHCP-Failure-Caused-by-Port-Security-Violations/README.md)
 
 ---
 
