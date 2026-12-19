@@ -35,6 +35,12 @@ Port Security was configured with sticky MAC address learning, a maximum of one 
 
 DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting as the default gateway for the subnet.
 
+### DHCP Failure and Port Security Violations
+
+![DHCP Failure and Port Security Troubleshooting](Diagrams/DHCP-Port-Security-EN.png)
+
+*Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
+
 | Component | Configuration / Role |
 |---|---|
 | SW-A1 | Cisco Catalyst 2960-X — Access switch |
@@ -44,11 +50,6 @@ DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting
 
 **Expected behavior** — An authorized client connected to an access port assigned to VLAN 110 should be able to obtain a DHCP lease within the `172.16.110.0/24` subnet.
 
-### DHCP Failure and Port Security Violations
-
-![DHCP Failure and Port Security Troubleshooting](Diagrams/DHCP-Port-Security-EN.png)
-
-*Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
 
 ---
 
