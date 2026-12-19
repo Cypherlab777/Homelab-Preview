@@ -178,6 +178,7 @@ Incidents encountered during the deployment and operation of the infrastructure 
 | IPv6 Prefix Delegation and SLAAC | IPv6 |
 | OSPF adjacency stuck in EXSTART/EXCHANGE | Routing and multi-vendor interoperability |
 | Asymmetric routing and intermittent SSH disconnections | Routing and stateful firewall |
+| DHCP failure caused by Port Security violations | Layer 2 security and DHCP |
 
 **[→ View all troubleshooting reports](Troubleshooting/README.md)**
 
