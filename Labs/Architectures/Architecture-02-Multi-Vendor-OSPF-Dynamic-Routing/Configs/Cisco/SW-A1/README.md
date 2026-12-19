@@ -205,7 +205,7 @@ The existing counter value reflects previous violations and does not, by itself,
 
 **Detailed troubleshooting report**
 
-[DHCP Failure Caused by Port Security Violations](/Troubleshooting/DHCP-Failure-Caused-by-Port-Security-Violations/README.md)
+[DHCP Failure Caused by Port Security Violations](../../../../../../Troubleshooting/2026-12-17-dhcp-port-security/README.md)
 
 The report covers packet captures, MAC address analysis, root cause identification, remediation and validation.
 
