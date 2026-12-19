@@ -112,16 +112,27 @@ Dedicated firewall rules control communication between segments whose traffic pa
 
 This design also allows me to experiment with different architectures and routing protocols while minimizing the risk of disruption to the home network.
 
-### Architecture-Specific Segmentation
+### 🧱 Cisco Lab and Architecture-Specific Segmentation
+
+The Cisco lab consists of four physical switches deployed in a collapsed-core design:
+
+- **2 × Cisco Catalyst 3850** — Core / Distribution Layer (Layer 3).
+- **2 × Cisco Catalyst 2960-X** — Access Layer (Layer 2).
+
+The lab is reconfigured between network architectures to experiment with different switching, routing and redundancy mechanisms.
+
+Each architecture's configurations are backed up using TFTP, allowing previous configurations to be restored and scenarios to be reproduced.
 
 The Cisco lab VLANs, addressing schemes, routing protocols and gateway assignments vary according to the deployed architecture.
 
-| Architecture | Network Design |
-|---|---|
-| [Baseline — HSRP / Rapid-PVST+](Labs/Architectures/Architecture-01-Baseline-HSRP-Rapid-PVST+/README.md) | Shared VLANs, redundant default gateways and Layer 2 redundancy |
-| [OSPF — Dynamic Routing](Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/README.md) | Independent VLAN groups, routed interconnections, Loopback interfaces and dynamic path calculation |
+#### Lab Scenarios
 
-Detailed addressing schemes, interface assignments and routing configurations are documented within each architecture.
+| Architecture | Network Design | Status |
+|---|---|---|
+| [Baseline — HSRP / Rapid-PVST+](Labs/Architectures/Architecture-01-Baseline-HSRP-Rapid-PVST+/README.md) | Shared VLANs, HSRP with interface tracking, Rapid-PVST+ root alignment, redundant access-layer uplinks, inter-VLAN routing and failover validation | ✅ Implemented, validated and backed up |
+| [OSPF — Dynamic Routing](Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/README.md) | Multi-vendor OSPFv2 between Grandstream and Cisco, independent VLAN groups, Layer 3 routed interconnections, Loopback management, path optimization and routing failover | 🟢 Deployed — OSPF failover validated |
+
+Detailed network topologies, addressing schemes, interface assignments, routing configurations, security mechanisms and validation results are documented within each architecture.
 
 ---
 
