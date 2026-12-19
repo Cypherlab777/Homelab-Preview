@@ -318,7 +318,7 @@ Cette modification a permis de rétablir un chemin symétrique à travers le fir
 
 **Rapport de troubleshooting**
 
-[Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](/Troubleshooting/Asymmetric-Routing/README.md)
+[Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../../../Troubleshooting/2026-12-10-asymmetric-routing/README.md)
 
 ---
 
