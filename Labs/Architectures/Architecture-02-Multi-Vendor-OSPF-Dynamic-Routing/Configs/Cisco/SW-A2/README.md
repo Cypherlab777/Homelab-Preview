@@ -31,10 +31,9 @@ The default gateways are hosted on SW-DC2 through dedicated Switch Virtual Inter
 |---|---|---|
 | Gi1/0/1–10 | 210 | Users |
 | Gi1/0/11–16 | 220 | IT |
-| Gi1/0/17–19 | 230 | Human Resources — Administratively disabled |
-| Gi1/0/20–22 | 999 | Unused ports — Administratively disabled |
+| Gi1/0/17–19 | 230 | Human Resources |
 | Gi1/0/23 | Trunk | Uplink to SW-DC2 |
-| Gi1/0/24–28 | 999 | Unused ports — Administratively disabled |
+| Gi1/0/21–28 | 999 | Unused ports — Administratively disabled |
 
 ![VLAN membership and access port allocation](Pictures/SHOW_VLAN_BRIEF.png)
 
