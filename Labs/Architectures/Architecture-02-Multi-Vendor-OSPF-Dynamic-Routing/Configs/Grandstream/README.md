@@ -172,18 +172,11 @@ SW-CORE assure l'injection d'une route par défaut dans le domaine OSPF.
 default-route-advertise always metric 1 metric-type 2
 ```
 
-| Paramètre | Valeur |
-|---|---|
-| Préfixe annoncé | 0.0.0.0/0 |
-| ASBR | SW-CORE |
-| Type de LSA | Type 5 — AS External |
-| Type de métrique | External Type 2 |
-| Métrique | 1 |
-
 Les deux Catalyst 3850 apprennent cette route sous la forme `O*E2` dans leur table de routage.
 
 > [!NOTE]
 > Le paramètre `always` entraîne une annonce inconditionnelle de la route par défaut. Une perte de connectivité vers pfSense pourrait donc provoquer un blackholing du trafic externe si les adjacences OSPF restent opérationnelles.
+> Dans l'architecture actuelle, l'impact supplémentaire de ce comportement reste limité puisque pfSense constitue l'unique point de sortie vers Internet. Le retrait de l'annonce OSPF ne permettrait pas de rétablir la connectivité en l'absence d'un chemin alternatif.
 
 ### Table de routage IPv4
 
