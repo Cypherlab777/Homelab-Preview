@@ -24,7 +24,7 @@ L'objectif est de concevoir une infrastructure réseau redondante, d'assurer la 
 
 ---
 
-## Network Topology
+## 🗺️ Network Topology
 
 ![Cisco Baseline Network Topology](../../../Diagrams/Baseline/cisco-baseline.png)
 
