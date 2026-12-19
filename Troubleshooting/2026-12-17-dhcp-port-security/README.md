@@ -1,29 +1,29 @@
-# 🔧 Troubleshooting — Échec d'attribution DHCP causé par des violations Port Security
+# 🔧 Troubleshooting — DHCP Failure Caused by Port Security Violations
 
-**Date :** 17 décembre 2026  
-**Environnement :** Homelab personnel  
-**Catégorie :** Réseau / DHCP / Port Security / Troubleshooting  
-**Statut :** Résolu — Attribution d'un bail DHCP validée sur Gi1/0/13 de SW-A1  
-**Cause racine :** Confirmée — L'adresse MAC de l'adaptateur était toujours sécurisée sur Gi1/0/1 dans le VLAN 110  
-**Dernière mise à jour :** 19 décembre 2026
+**Date:** December 17, 2026  
+**Environment:** Personal Homelab  
+**Category:** Networking / DHCP / Port Security / Troubleshooting  
+**Status:** Resolved — DHCP lease acquisition validated on Gi1/0/13 of SW-A1  
+**Root cause:** Confirmed — The adapter's MAC address was still secured on Gi1/0/1 in VLAN 110  
+**Last update:** December 19, 2026
 
 ## TL;DR
 
-- **Symptôme** — L'attribution DHCP fonctionnait sur Gi1/0/1 mais échouait sur Gi1/0/2 et Gi1/0/13.
-- **Preuve** — Gi1/0/13 comptabilisait 107 violations malgré l'absence d'adresse MAC sécurisée sur cette interface.
-- **Cause racine** — L'adresse MAC de l'adaptateur USB-Ethernet était toujours associée à Gi1/0/1 lorsque j'ai déplacé celui-ci vers une autre interface.
-- **Action corrective** — Suppression des entrées de la table d'adresses MAC et de Port Security sur SW-A1.
-- **Statut** — Gi1/0/13 a correctement appris l'adresse MAC et le client a obtenu l'adresse IPv4 `172.16.110.16`. Le compteur de violations est resté stable lors des tests suivants.
+- **Symptom** — DHCP lease allocation worked on Gi1/0/1 but failed on Gi1/0/2 and Gi1/0/13.
+- **Evidence** — Gi1/0/13 recorded 107 violations despite having no secure MAC addresses registered on the interface.
+- **Root cause** — The USB-to-Ethernet adapter's MAC address was still associated with Gi1/0/1 when I moved it to another interface.
+- **Corrective action** — Cleared the MAC address table and Port Security entries on SW-A1.
+- **Status** — Gi1/0/13 successfully learned the MAC address and the client obtained the IPv4 address `172.16.110.16`. The violation counter remained stable during subsequent tests.
 
-## Chronologie rapide
+## Quick Timeline
 
-| Phase | Événement |
+| Phase | Event |
 |---|---|
-| Détection | Observation de messages DHCP Discover répétés après le déplacement de l'adaptateur entre plusieurs ports d'accès. |
-| Investigation | Analyse des captures Wireshark et des compteurs de violations Port Security. |
-| Identification | Identification de l'association Sticky toujours présente sur Gi1/0/1. |
-| Résolution | Suppression des entrées de la table d'adresses MAC et de Port Security. |
-| Validation | Attribution DHCP réussie sur Gi1/0/13 et stabilisation du compteur de violations. |
+| Detection | Repeated DHCP Discover messages observed after moving the adapter between several access ports. |
+| Investigation | Analysis of Wireshark captures and Port Security violation counters. |
+| Identification | Identification of the sticky MAC address binding still present on Gi1/0/1. |
+| Resolution | Cleared the MAC address table and Port Security entries. |
+| Validation | Successful DHCP lease allocation on Gi1/0/13 and stabilization of the violation counter. |
 
 ## 1. Network Environment
 
@@ -35,14 +35,14 @@ Port Security was configured with sticky MAC address learning, a maximum of one 
 
 DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting as the default gateway for the subnet.
 
-| Composant | Configuration / Rôle |
+| Component | Configuration / Role |
 |---|---|
-| SW-A1 | Cisco Catalyst 2960-X — Switch d'accès |
-| Gi1/0/1, Gi1/0/2, Gi1/0/13 | VLAN 110 — Apprentissage Sticky — Maximum d'une adresse MAC sécurisée par port — Mode de violation `restrict` |
-| SW-DC1 | Cisco Catalyst 3850 — Serveur DHCP du VLAN 110 — `172.16.110.1` |
-| Client | Adaptateur USB-Ethernet — `00e0.4c3c.7730` — Capture Wireshark sur `Ethernet 4` |
+| SW-A1 | Cisco Catalyst 2960-X — Access switch |
+| Gi1/0/1, Gi1/0/2, Gi1/0/13 | VLAN 110 — Sticky MAC address learning — Maximum of one secure MAC address per port — Violation mode `restrict` |
+| SW-DC1 | Cisco Catalyst 3850 — DHCP server for VLAN 110 — `172.16.110.1` |
+| Client | USB-to-Ethernet adapter — `00e0.4c3c.7730` — Wireshark capture on `Ethernet 4` |
 
-**Comportement attendu** — Un client autorisé connecté à un port d'accès appartenant au VLAN 110 doit pouvoir obtenir un bail DHCP dans le sous-réseau `172.16.110.0/24`.
+**Expected behavior** — An authorized client connected to an access port assigned to VLAN 110 should be able to obtain a DHCP lease within the `172.16.110.0/24` subnet.
 
 ### DHCP Failure and Port Security Violations
 
@@ -52,59 +52,59 @@ DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting
 
 ---
 
-## 2. Symptômes
+## 2. Symptoms
 
-- Sur [Gi1/0/1](Screenshots/DHCP_G1_SUCCESS.png), le client obtient correctement l'adresse IPv4 `172.16.110.16`.
-- Sur [Gi1/0/2](Screenshots/DHCP_G2_FAIL.png) et Gi1/0/13, ce même client ne parvient pas à obtenir de bail DHCP.
-- L'interface Gi1/0/13 reste opérationnelle et affiche un statut `Secure-up` malgré l'échec de l'attribution DHCP.
+- On [Gi1/0/1](Screenshots/DHCP_G1_SUCCESS.png), the client successfully obtains the IPv4 address `172.16.110.16`.
+- On [Gi1/0/2](Screenshots/DHCP_G2_FAIL.png) and Gi1/0/13, the same client fails to obtain a DHCP lease.
+- Interface Gi1/0/13 remains operational and displays a `Secure-up` status despite the DHCP failure.
 
 ## 3. Investigation
 
-### Étape 1 — Comparaison des captures Wireshark
+### Step 1 — Comparison of Wireshark Captures
 
-**Action** — J'ai utilisé le même adaptateur USB-Ethernet sur les trois interfaces et appliqué le filtre d'affichage `dhcp` dans Wireshark afin de comparer les échanges DHCP.
+**Action** — I used the same USB-to-Ethernet adapter on all three interfaces and applied the `dhcp` display filter in Wireshark to compare the DHCP exchanges.
 
-![Échec DHCP sur Gi1/0/13 avant la correction](Screenshots/DHCP_G13_FAIL.png)
+![DHCP failure on Gi1/0/13 before remediation](Screenshots/DHCP_G13_FAIL.png)
 
-**Résultat** — Sur une période d'environ 130 secondes, le client envoie plusieurs messages DHCP Request, suivis de messages DHCP Discover répétés.
+**Result** — Over a period of approximately 130 seconds, the client sends several DHCP Request messages, followed by repeated DHCP Discover messages.
 
-Aucun message DHCP Offer ou DHCP ACK n'est visible dans la capture.
+No DHCP Offer or DHCP ACK messages are visible in the capture.
 
-Cette première observation confirme l'échec de l'échange DHCP. La capture réalisée côté client ne permet toutefois pas de déterminer à quel niveau les paquets sont supprimés.
+This initial observation confirms the failure of the DHCP exchange. However, the client-side capture alone does not determine where the packets are being dropped.
 
-### Étape 2 — Vérification des adresses MAC sécurisées
+### Step 2 — Verification of Secure MAC Addresses
 
-**Action** — La consultation des [compteurs de violations Port Security](Screenshots/SHOW_PORT_SECURITY_VIOLATION_COUNT.png) révèle 267 violations sur Gi1/0/2, contre aucune sur Gi1/0/1.
+**Action** — A review of the [Port Security violation counters](Screenshots/SHOW_PORT_SECURITY_VIOLATION_COUNT.png) reveals 267 violations on Gi1/0/2, compared with none on Gi1/0/1.
 
-Plusieurs autres interfaces présentent également un nombre important de violations.
+Several other interfaces also show a significant number of violations.
 
-J'ai ensuite vérifié la table des adresses MAC sécurisées afin d'identifier l'interface sur laquelle l'adresse MAC de l'adaptateur avait été apprise.
+I then checked the secure MAC address table to identify the interface on which the adapter's MAC address had been learned.
 
-**Commande utilisée**
+**Command used**
 
 `show port-security address`
 
-![Table des adresses MAC sécurisées de SW-A1](Screenshots/SHOW_PORT_SECURITY_ADDRESS.png)
+![Secure MAC address table on SW-A1](Screenshots/SHOW_PORT_SECURITY_ADDRESS.png)
 
-**Résultat** — L'adresse MAC `00e0.4c3c.7730` est toujours enregistrée sur Gi1/0/1 dans le VLAN 110 avec le type `SecureSticky`.
+**Result** — The MAC address `00e0.4c3c.7730` is still registered on Gi1/0/1 in VLAN 110 with the `SecureSticky` type.
 
-L'association entre cette adresse MAC et son interface d'origine est donc toujours présente après le déplacement physique de l'adaptateur.
+The binding between this MAC address and its original interface therefore remains in place after physically moving the adapter.
 
-### Étape 3 — Corrélation entre les violations et l'adresse MAC de l'adaptateur
+### Step 3 — Correlation Between the Violations and the Adapter's MAC Address
 
-**Action** — J'ai vérifié en détail l'état de Port Security sur Gi1/0/13 afin d'identifier la dernière adresse MAC source ayant provoqué une violation ainsi que le VLAN associé.
+**Action** — I examined the detailed Port Security status on Gi1/0/13 to identify the last source MAC address that triggered a violation and its associated VLAN.
 
-**Commande utilisée**
+**Command used**
 
 `show port-security interface gigabitEthernet 1/0/13`
 
-![État détaillé de Port Security sur Gi1/0/13](Screenshots/SHOW_PORT_SECURITY_G13.png)
+![Detailed Port Security status on Gi1/0/13](Screenshots/SHOW_PORT_SECURITY_G13.png)
 
-**Résultat** — Le champ `Last Source Address:Vlan` indique `00e0.4c3c.7730:110`, ce qui correspond exactement à l'adresse MAC précédemment identifiée sur Gi1/0/1.
+**Result** — The `Last Source Address:Vlan` field displays `00e0.4c3c.7730:110`, which exactly matches the MAC address previously identified on Gi1/0/1.
 
-Plusieurs éléments sont particulièrement significatifs.
+Several parameters are particularly significant.
 
-| Paramètre | Valeur |
+| Parameter | Value |
 |---|---|
 | Port Security | Enabled |
 | Port Status | Secure-up |
@@ -115,109 +115,109 @@ Plusieurs éléments sont particulièrement significatifs.
 | Last Source Address:Vlan | 00e0.4c3c.7730:110 |
 | Security Violation Count | 107 |
 
-**Gi1/0/13 comptabilise 107 violations alors qu'aucune adresse MAC sécurisée n'est enregistrée sur cette interface.**
+**Gi1/0/13 has recorded 107 violations despite having no secure MAC addresses registered on the interface.**
 
-La limite maximale d'adresses MAC autorisées sur Gi1/0/13 n'est donc pas atteinte.
+The maximum number of MAC addresses allowed on Gi1/0/13 has therefore not been reached.
 
-La corrélation entre les deux sorties de commandes permet d'identifier l'association Sticky toujours présente sur Gi1/0/1 comme étant à l'origine des violations.
+Correlating the two command outputs identifies the sticky MAC address binding still present on Gi1/0/1 as the cause of the violations.
 
-## 4. Actions correctives
+## 4. Corrective Actions
 
-- Suppression des entrées de la table d'adresses MAC sur SW-A1.
-- Suppression des entrées Port Security sur SW-A1.
-- Nouvelle tentative d'attribution DHCP sur Gi1/0/13 avec le même adaptateur USB-Ethernet.
-- Vérification de l'apprentissage de l'adresse MAC et de l'évolution du compteur de violations à l'aide de la commande `show port-security`.
+- Cleared the MAC address table entries on SW-A1.
+- Cleared the Port Security entries on SW-A1.
+- Repeated the DHCP lease acquisition test on Gi1/0/13 using the same USB-to-Ethernet adapter.
+- Verified MAC address learning and monitored changes in the violation counter using the `show port-security` command.
 
-## 5. Analyse de la cause racine
+## 5. Root Cause Analysis
 
-### Cause confirmée
+### Confirmed Root Cause
 
-Lors des premiers tests, l'adresse MAC de l'adaptateur USB-Ethernet a été apprise dynamiquement grâce au mécanisme Sticky de Port Security sur Gi1/0/1.
+During the initial tests, the USB-to-Ethernet adapter's MAC address was dynamically learned through Port Security's sticky MAC address learning mechanism on Gi1/0/1.
 
-Lorsque j'ai déplacé cet adaptateur vers une autre interface sécurisée appartenant au même VLAN, son adresse MAC était toujours associée à son interface d'origine.
+When I moved the adapter to another secured interface within the same VLAN, its MAC address was still associated with its original interface.
 
-SW-A1 a alors détecté la présence d'une adresse MAC déjà sécurisée sur une autre interface du même VLAN et a déclenché des violations Port Security.
+SW-A1 then detected a MAC address that was already secured on another interface within the same VLAN and triggered Port Security violations.
 
-### Comportement observé
+### Observed Behavior
 
-Les interfaces étant configurées en mode de violation `restrict`, les trames provenant de l'adresse MAC en violation étaient supprimées tandis que les interfaces restaient opérationnelles.
+Since the interfaces were configured with the `restrict` violation mode, frames originating from the offending MAC address were dropped while the interfaces remained operational.
 
-Ce comportement explique les différents symptômes observés.
+This behavior explains the various symptoms observed.
 
-- Les messages DHCP Discover et DHCP Request étaient visibles dans Wireshark côté client.
-- Aucun message DHCP Offer ou DHCP ACK n'était reçu par le client.
-- Le compteur de violations Port Security augmentait.
-- L'interface conservait son statut `Secure-up`.
+- DHCP Discover and DHCP Request messages were visible in Wireshark on the client side.
+- No DHCP Offer or DHCP ACK messages were received by the client.
+- The Port Security violation counter increased.
+- The interface retained its `Secure-up` status.
 
-Le client continuait donc à émettre ses requêtes DHCP alors que le switch d'accès supprimait les trames concernées.
+The client therefore continued sending DHCP requests while the access switch dropped the corresponding frames.
 
-### Corrélation avec les violations observées sur les autres interfaces
+### Correlation with Violations Observed on Other Interfaces
 
-Lors des tests de connectivité, le même adaptateur USB-Ethernet a été successivement connecté à plusieurs interfaces sécurisées du switch.
+During connectivity testing, the same USB-to-Ethernet adapter was successively connected to several secured interfaces on the switch.
 
-Les échecs d'attribution DHCP rencontrés sur plusieurs de ces interfaces, les compteurs de violations élevés et le maintien de l'association Sticky sur Gi1/0/1 présentent une forte corrélation avec les déplacements successifs de l'adaptateur.
+The DHCP failures encountered on several of these interfaces, the high violation counters and the persistent sticky MAC address binding on Gi1/0/1 show a strong correlation with the successive movements of the adapter.
 
-Le comportement observé sur Gi1/0/13, pour lequel l'adresse MAC responsable des violations a été formellement identifiée, renforce l'hypothèse qu'une part importante des violations enregistrées sur les autres interfaces testées résulte du même mécanisme.
+The behavior observed on Gi1/0/13, where the MAC address responsible for the violations was conclusively identified, supports the hypothesis that a significant proportion of the violations recorded on the other tested interfaces resulted from the same mechanism.
 
-L'origine de chaque violation individuelle n'a toutefois pas été vérifiée sur l'ensemble des interfaces.
+However, the source of each individual violation was not verified across all interfaces.
 
-## 6. Validation et statut
+## 6. Validation and Status
 
-Après la suppression des entrées concernées, j'ai renouvelé le test DHCP sur Gi1/0/13 avec le même adaptateur USB-Ethernet.
+After clearing the relevant entries, I repeated the DHCP test on Gi1/0/13 using the same USB-to-Ethernet adapter.
 
-![Attribution DHCP réussie sur Gi1/0/13 après la correction](Screenshots/DHCP_G13_SUCCESS_AFTER_CLEAR_PORT_SECURITY.png)
+![Successful DHCP lease allocation on Gi1/0/13 after remediation](Screenshots/DHCP_G13_SUCCESS_AFTER_CLEAR_PORT_SECURITY.png)
 
-La capture Wireshark montre désormais un échange DHCP DORA complet après une retransmission du message Discover.
+The Wireshark capture now shows a complete DHCP DORA exchange following a retransmission of the Discover message.
 
-| Trame | Message DHCP | Source | Destination |
+| Frame | DHCP Message | Source | Destination |
 |---|---|---|---|
 | 81 | Discover | 0.0.0.0 | 255.255.255.255 |
 | 82 | Offer | 172.16.110.1 | 172.16.110.16 |
 | 83 | Request | 0.0.0.0 | 255.255.255.255 |
 | 84 | ACK | 172.16.110.1 | 172.16.110.16 |
 
-Les quatre messages partagent le même Transaction ID `0x4a26af41`.
+All four messages share the same Transaction ID `0x4a26af41`.
 
-Le serveur DHCP hébergé sur SW-DC1 a correctement attribué l'adresse IPv4 `172.16.110.16` au client.
+The DHCP server hosted on SW-DC1 successfully assigned the IPv4 address `172.16.110.16` to the client.
 
-| Vérification | Résultat observé | Statut |
+| Check | Observed Result | Status |
 |---|---|---|
-| Attribution DHCP sur Gi1/0/13 | Échange DORA complet et attribution de l'adresse `172.16.110.16`. | Résolu |
-| Apprentissage de l'adresse MAC | Une adresse MAC sécurisée apprise sur Gi1/0/13. | Confirmé |
-| Tests supplémentaires | Le compteur de violations reste stable à 110. | Confirmé |
+| DHCP lease allocation on Gi1/0/13 | Complete DORA exchange and assignment of the address `172.16.110.16`. | Resolved |
+| MAC address learning | One secure MAC address learned on Gi1/0/13. | Confirmed |
+| Additional tests | The violation counter remains stable at 110. | Confirmed |
 
-## 7. Tableau récapitulatif
+## 7. Summary Table
 
-Évolution des compteurs Port Security sur Gi1/0/13 au cours de l'investigation.
+Changes in the Port Security counters on Gi1/0/13 throughout the investigation.
 
-| Étape | Adresses MAC sécurisées | Violations | Observation |
+| Stage | Secure MAC Addresses | Violations | Observation |
 |---|---:|---:|---|
-| [Avant les tests DHCP](Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.png) | 0 | 0 | État initial de l'interface. |
-| [Après les tentatives DHCP infructueuses](Screenshots/SHOW_PORT_SECURITY_G13_AFTER_DHCP.png) | 0 | 95 | Augmentation du compteur de violations sans apprentissage de l'adresse MAC. |
-| Pendant l'investigation | 0 | 107 | Identification de l'adresse MAC déjà sécurisée sur Gi1/0/1. |
-| [Après correction et attribution DHCP](Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.png) | 1 | 110 | Apprentissage de l'adresse MAC et attribution réussie d'un bail DHCP. |
+| [Before DHCP testing](Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.png) | 0 | 0 | Initial interface state. |
+| [After unsuccessful DHCP attempts](Screenshots/SHOW_PORT_SECURITY_G13_AFTER_DHCP.png) | 0 | 95 | Increase in the violation counter without learning the MAC address. |
+| During the investigation | 0 | 107 | Identification of the MAC address already secured on Gi1/0/1. |
+| [After remediation and successful DHCP allocation](Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.png) | 1 | 110 | Successful MAC address learning and DHCP lease allocation. |
 
-Le compteur de violations est resté stable à 110 lors des tests suivants.
+The violation counter remained stable at 110 during subsequent tests.
 
-La présence de violations historiques dans le compteur est compatible avec le rétablissement du service. L'élément déterminant est l'absence de nouvelles violations lors des tentatives suivantes.
+The presence of historical violations in the counter is consistent with service restoration. The determining factor is the absence of new violations during subsequent attempts.
 
-## 8. Enseignements tirés
+## 8. Lessons Learned
 
-- Une interface disposant encore de sa capacité maximale d'apprentissage peut déclencher une violation si l'adresse MAC source est déjà sécurisée sur une autre interface du même VLAN.
+- An interface with its full MAC address learning capacity still available can trigger a violation if the source MAC address is already secured on another interface within the same VLAN.
 
-- Le mode `restrict` de Port Security peut provoquer une perte de connectivité tout en maintenant l'interface dans un état opérationnel.
+- The `restrict` Port Security violation mode can cause a loss of connectivity while keeping the interface operational.
 
-- Une capture Wireshark réalisée côté client permet d'observer les messages émis localement, mais ne garantit pas que ces derniers sont effectivement transmis par le switch.
+- A client-side Wireshark capture allows locally transmitted messages to be observed but does not guarantee that they are actually forwarded by the switch.
 
-- La comparaison des compteurs avant et après chaque test permet de distinguer les violations historiques des violations toujours actives.
+- Comparing counters before and after each test helps distinguish historical violations from ongoing violations.
 
-- Le compteur Port Security comptabilise les violations indépendamment du protocole concerné. Les 110 violations observées ne correspondent donc pas nécessairement à 110 tentatives DHCP infructueuses.
+- The Port Security counter records violations regardless of the protocol involved. The 110 violations observed therefore do not necessarily correspond to 110 unsuccessful DHCP attempts.
 
-- Lors du déplacement d'un équipement entre plusieurs interfaces sécurisées, il est important de vérifier les associations MAC existantes dans la table Port Security du switch.
+- When moving a device between multiple secured interfaces, it is important to check the existing MAC address bindings in the switch's Port Security table.
 
-- Un échec d'attribution DHCP peut avoir pour origine un mécanisme de sécurité de couche 2. La vérification des mécanismes de sécurité du switch d'accès fait donc partie intégrante du diagnostic.
+- A DHCP failure can originate from a Layer 2 security mechanism. Checking the access switch's security mechanisms is therefore an integral part of the troubleshooting process.
 
-## Références
+## References
 
-- [SW-A1 — Configuration du switch d'accès et Port Security](../../Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/Configs/Cisco/SW-A1/README.md)
-- [SW-DC1 — Interfaces VLAN et services DHCP](../../Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/Configs/Cisco/SW-DC1/README.md)
+- [SW-A1 — Access Switch Configuration and Port Security](../../Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/Configs/Cisco/SW-A1/README.md)
+- [SW-DC1 — VLAN Interfaces and DHCP Services](../../Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/Configs/Cisco/SW-DC1/README.md)
