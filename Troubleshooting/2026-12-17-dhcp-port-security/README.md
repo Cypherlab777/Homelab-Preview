@@ -25,7 +25,6 @@
 | Résolution | Suppression des entrées de la table d'adresses MAC et de Port Security. |
 | Validation | Attribution DHCP réussie sur Gi1/0/13 et stabilisation du compteur de violations. |
 
-
 ## 1. Network Environment
 
 The incident occurred during connectivity tests on a Cisco Catalyst 2960-X access switch (SW-A1), following the implementation of Port Security within a multi-vendor OSPF architecture.
@@ -36,13 +35,6 @@ Port Security was configured with sticky MAC address learning, a maximum of one 
 
 DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting as the default gateway for the subnet.
 
-### DHCP Failure and Port Security Violations
-
-![DHCP Failure and Port Security Troubleshooting](./Images/DHCP-Port-Security-EN.png)
-
-*Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
-
-
 | Composant | Configuration / Rôle |
 |---|---|
 | SW-A1 | Cisco Catalyst 2960-X — Switch d'accès |
@@ -51,6 +43,14 @@ DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting
 | Client | Adaptateur USB-Ethernet — `00e0.4c3c.7730` — Capture Wireshark sur `Ethernet 4` |
 
 **Comportement attendu** — Un client autorisé connecté à un port d'accès appartenant au VLAN 110 doit pouvoir obtenir un bail DHCP dans le sous-réseau `172.16.110.0/24`.
+
+### DHCP Failure and Port Security Violations
+
+![DHCP Failure and Port Security Troubleshooting](Images/DHCP-Port-Security-EN.png)
+
+*Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
+
+---
 
 ## 2. Symptômes
 
@@ -192,10 +192,10 @@ Le serveur DHCP hébergé sur SW-DC1 a correctement attribué l'adresse IPv4 `17
 
 | Étape | Adresses MAC sécurisées | Violations | Observation |
 |---|---:|---:|---|
-| [Avant les tests DHCP](./Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.png) | 0 | 0 | État initial de l'interface. |
+| [Avant les tests DHCP](Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.png) | 0 | 0 | État initial de l'interface. |
 | [Après les tentatives DHCP infructueuses](Screenshots/SHOW_PORT_SECURITY_G13_AFTER_DHCP.png) | 0 | 95 | Augmentation du compteur de violations sans apprentissage de l'adresse MAC. |
 | Pendant l'investigation | 0 | 107 | Identification de l'adresse MAC déjà sécurisée sur Gi1/0/1. |
-| [Après correction et attribution DHCP](Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.webp) | 1 | 110 | Apprentissage de l'adresse MAC et attribution réussie d'un bail DHCP. |
+| [Après correction et attribution DHCP](Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.png) | 1 | 110 | Apprentissage de l'adresse MAC et attribution réussie d'un bail DHCP. |
 
 Le compteur de violations est resté stable à 110 lors des tests suivants.
 
