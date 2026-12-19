@@ -38,8 +38,8 @@
 
 ## 2. Symptômes
 
-- Sur [Gi1/0/1](./Screenshots/DHCP_G1_SUCCESS.webp), le client obtient correctement l'adresse IPv4 `172.16.110.16`.
-- Sur [Gi1/0/2](./Screenshots/DHCP_G2_FAIL.webp) et Gi1/0/13, ce même client ne parvient pas à obtenir de bail DHCP.
+- Sur [Gi1/0/1](./Screenshots/DHCP_G1_SUCCESS.png), le client obtient correctement l'adresse IPv4 `172.16.110.16`.
+- Sur [Gi1/0/2](./Screenshots/DHCP_G2_FAIL.png) et Gi1/0/13, ce même client ne parvient pas à obtenir de bail DHCP.
 - L'interface Gi1/0/13 reste opérationnelle et affiche un statut `Secure-up` malgré l'échec de l'attribution DHCP.
 
 ## 3. Investigation
