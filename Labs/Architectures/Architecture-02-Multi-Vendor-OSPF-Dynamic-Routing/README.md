@@ -1,85 +1,85 @@
-# 🏗️ Architecture 02 — Routage dynamique OSPF multiconstructeur
+# 🏗️ Architecture 02 — Multi-Vendor OSPF Dynamic Routing
 
-## Présentation
+## Overview
 
-Cette deuxième architecture de mon homelab repose sur le déploiement du protocole de routage dynamique **OSPFv2** dans un environnement physique multiconstructeur associant deux Cisco Catalyst 3850 et un Grandstream GWN7822P.
+This second architecture of my homelab is based on the deployment of the **OSPFv2** dynamic routing protocol in a physical multi-vendor environment combining two Cisco Catalyst 3850 switches and a Grandstream GWN7822P.
 
-L'objectif est d'expérimenter le routage dynamique, l'interopérabilité entre constructeurs, la sélection des chemins et la convergence du réseau en cas de défaillance d'une liaison.
+The objective is to experiment with dynamic routing, multi-vendor interoperability, path selection and network convergence in the event of a link failure.
 
-Cette architecture introduit des liaisons routées de niveau 3, une administration des équipements de distribution via des interfaces Loopback et une segmentation des réseaux utilisateurs par switch de distribution.
+This architecture introduces Layer 3 routed links, distribution switch management through Loopback interfaces and user network segmentation by distribution switch.
 
-**Statut — Architecture déployée et basculement OSPF validé de SW-DC1 vers SW-DC2.**
-
----
-
-## ⭐ Points clés
-
-- Routage dynamique OSPFv2 multiconstructeur (Cisco / Grandstream).
-- Architecture Single Area (Area 0) avec trois équipements participants.
-- Liaisons routées de niveau 3 en /30.
-- Réseaux OSPF Broadcast et Point-to-Point.
-- Administration des équipements de distribution via des interfaces Loopback.
-- Diffusion d'une route par défaut OSPF External Type 2.
-- Routes statiques flottantes avec une distance administrative de 120.
-- Optimisation des chemins par modification des coûts OSPF.
-- Routage inter-VLAN et services DHCP sur les Catalyst 3850.
-- Validation du basculement OSPF lors d'une défaillance de liaison.
-- Investigation de problèmes d'interopérabilité OSPF et de routage asymétrique.
+**Status — Architecture deployed and OSPF failover validated from SW-DC1 to SW-DC2.**
 
 ---
 
-## 🗺️ Topologie réseau
+## ⭐ Key Features
+
+- Multi-vendor OSPFv2 dynamic routing (Cisco / Grandstream).
+- Single Area architecture (Area 0) with three participating devices.
+- Layer 3 routed links using /30 subnets.
+- Broadcast and Point-to-Point OSPF networks.
+- Distribution switch management through Loopback interfaces.
+- OSPF External Type 2 default route advertisement.
+- Floating static routes with an administrative distance of 120.
+- Path optimization through OSPF cost adjustments.
+- Inter-VLAN routing and DHCP services on the Catalyst 3850 switches.
+- OSPF failover validation during a link failure.
+- Investigation of OSPF interoperability and asymmetric routing issues.
+
+---
+
+## 🗺️ Network Topology
 
 ![Multi-Vendor OSPF Topology](../../../Diagrams/Ospf/multi-vendor-ospf.png)
 
-*Architecture OSPFv2 multiconstructeur avec optimisation des chemins, interfaces Loopback de management et redondance des liaisons de niveau 3.*
+*Multi-vendor OSPFv2 architecture with path optimization, management Loopback interfaces and Layer 3 link redundancy.*
 
-### Équipements et documentation technique
+### Network Devices and Technical Documentation
 
-| Équipement | Modèle | Fonction | Documentation |
+| Device | Model | Role | Documentation |
 |---|---|---|---|
-| SW-CORE | Grandstream GWN7822P | Commutation centrale — Layer 3 / OSPF | [SW-CORE](Configs/Grandstream/README.md) |
+| SW-CORE | Grandstream GWN7822P | Core Switching — Layer 3 / OSPF | [SW-CORE](Configs/Grandstream/README.md) |
 | SW-DC1 | Catalyst 3850 | Core / Distribution — Layer 3 / OSPF | [SW-DC1](Configs/Cisco/SW-DC1/README.md) |
 | SW-DC2 | Catalyst 3850 | Core / Distribution — Layer 3 / OSPF | [SW-DC2](Configs/Cisco/SW-DC2/README.md) |
 | SW-A1 | Catalyst 2960-X | Access Layer — Layer 2 | [SW-A1](Configs/Cisco/SW-A1/README.md) |
 | SW-A2 | Catalyst 2960-X | Access Layer — Layer 2 | [SW-A2](Configs/Cisco/SW-A2/README.md) |
 
-Chaque équipement dispose d'une documentation individuelle comprenant son plan d'adressage, ses paramètres de configuration, ses interfaces, ses mécanismes de sécurité, ses captures CLI et sa configuration expurgée des informations sensibles.
+Each device has its own documentation covering its addressing scheme, configuration parameters, interfaces, security mechanisms, CLI screenshots and sanitized configuration.
 
 ---
 
-## 🧱 Architecture réseau
+## 🧱 Network Architecture
 
-L'infrastructure repose sur une topologie triangulaire de niveau 3 entre SW-CORE, SW-DC1 et SW-DC2, permettant l'établissement de chemins alternatifs au sein du domaine OSPF.
+The infrastructure is based on a triangular Layer 3 topology between SW-CORE, SW-DC1 and SW-DC2, allowing alternative paths to be established within the OSPF domain.
 
-- **pfSense** assure le filtrage, le NAT, le routage statique, les politiques de sécurité et l'accès Internet.
-- **SW-CORE** participe au domaine OSPF, assure l'interconnexion avec pfSense et annonce la route par défaut.
-- **SW-DC1 et SW-DC2** assurent le routage dynamique, le routage inter-VLAN, les passerelles des réseaux utilisateurs et les services DHCP.
-- **SW-A1 et SW-A2** assurent la commutation de niveau 2, la segmentation VLAN et la sécurisation des ports d'accès.
+- **pfSense** handles traffic filtering, NAT, static routing, security policies and Internet access.
+- **SW-CORE** participates in the OSPF domain, provides connectivity to pfSense and advertises the default route.
+- **SW-DC1 and SW-DC2** provide dynamic routing, inter-VLAN routing, user network gateways and DHCP services.
+- **SW-A1 and SW-A2** provide Layer 2 switching, VLAN segmentation and access port security.
 
-Chaque switch d'accès est connecté à son équipement de distribution par une liaison trunk 802.1Q.
+Each access switch is connected to its distribution switch through an 802.1Q trunk link.
 
-| Switch d'accès | Distribution | VLAN transportés | VLAN natif |
+| Access Switch | Distribution | Allowed VLANs | Native VLAN |
 |---|---|---|---|
 | SW-A1 | SW-DC1 | 110, 120, 130 | 999 |
 | SW-A2 | SW-DC2 | 210, 220, 230 | 999 |
 
 ---
 
-## 🌐 Segmentation réseau et adressage IP
+## 🌐 Network Segmentation and IP Addressing
 
-### Réseaux de transit et liaisons routées
+### Transit Networks and Routed Links
 
-| Liaison | Sous-réseau | Extrémité A | Extrémité B |
+| Link | Subnet | Endpoint A | Endpoint B |
 |---|---|---|---|
 | pfSense ↔ SW-CORE | 192.168.50.0/30 | 192.168.50.1 | 192.168.50.2 |
 | SW-CORE ↔ SW-DC1 | 10.255.10.0/30 | 10.255.10.1 | 10.255.10.2 |
 | SW-CORE ↔ SW-DC2 | 10.255.20.0/30 | 10.255.20.1 | 10.255.20.2 |
 | SW-DC1 ↔ SW-DC2 | 10.255.30.0/30 | 10.255.30.1 | 10.255.30.2 |
 
-### Réseaux utilisateurs
+### User Networks
 
-| VLAN | Fonction | Sous-réseau | Passerelle | Distribution |
+| VLAN | Purpose | Subnet | Gateway | Distribution |
 |---|---|---|---|---|
 | 110 | Users | 172.16.110.0/24 | 172.16.110.1 | SW-DC1 |
 | 120 | IT | 172.16.120.0/24 | 172.16.120.1 | SW-DC1 |
@@ -88,9 +88,9 @@ Chaque switch d'accès est connecté à son équipement de distribution par une 
 | 220 | IT | 172.16.220.0/24 | 172.16.220.1 | SW-DC2 |
 | 230 | HR | 172.16.230.0/24 | 172.16.230.1 | SW-DC2 |
 
-### Adresses de management
+### Management Addresses
 
-| Équipement | Adresse IP |
+| Device | IP Address |
 |---|---|
 | SW-CORE | 10.255.0.99 |
 | SW-DC1 | 10.255.10.99 |
@@ -98,162 +98,162 @@ Chaque switch d'accès est connecté à son équipement de distribution par une 
 | SW-A1 | 172.16.120.99 |
 | SW-A2 | 172.16.220.99 |
 
-Les interfaces Loopback des Catalyst 3850 sont configurées en `/32`, utilisées comme Router IDs OSPF et annoncées dans le domaine de routage.
+The Catalyst 3850 Loopback interfaces are configured with `/32` subnet masks, used as OSPF Router IDs and advertised within the routing domain.
 
-Les switches d'accès disposent d'une adresse de management sur le VLAN IT de leur réseau respectif.
+The access switches have a management address on the IT VLAN of their respective networks.
 
 ---
 
-## 🔀 Routage dynamique OSPF
+## 🔀 OSPF Dynamic Routing
 
-### Paramètres généraux
+### General Parameters
 
-| Paramètre | Configuration |
+| Parameter | Configuration |
 |---|---|
-| Protocole | OSPFv2 |
+| Protocol | OSPFv2 |
 | Architecture | Single Area |
 | Area | 0 — Backbone |
-| Process ID Cisco | 1 |
-| Bande passante de référence Cisco | 100 000 Mbps |
-| Interfaces passives Cisco | SVI utilisateurs et Loopback0 |
-| Route par défaut | OSPF External Type 2 |
-| Distance administrative OSPF Cisco | 110 |
+| Cisco Process ID | 1 |
+| Cisco Reference Bandwidth | 100 000 Mbps |
+| Cisco Passive Interfaces | User SVIs and Loopback0 |
+| Default Route | OSPF External Type 2 |
+| Cisco OSPF Administrative Distance | 110 |
 
-Les interfaces VLAN utilisateurs et les interfaces Loopback des Catalyst 3850 sont configurées en `passive-interface` afin d'annoncer leurs préfixes sans établir d'adjacences OSPF sur ces interfaces.
+The user VLAN interfaces and Loopback interfaces on the Catalyst 3850 switches are configured as `passive-interface` to advertise their prefixes without establishing OSPF adjacencies on these interfaces.
 
-### Adjacences OSPF
+### OSPF Adjacencies
 
-| Liaison | Type de réseau OSPF | Area | État |
+| Link | OSPF Network Type | Area | State |
 |---|---|---|---|
 | SW-CORE ↔ SW-DC1 | Broadcast | 0 | FULL |
 | SW-CORE ↔ SW-DC2 | Broadcast | 0 | FULL |
 | SW-DC1 ↔ SW-DC2 | Point-to-Point | 0 | FULL |
 
-### Interopérabilité Cisco / Grandstream
+### Cisco / Grandstream Interoperability
 
-Lors du déploiement initial, les adjacences OSPF entre les équipements Cisco et Grandstream restaient bloquées aux états EXSTART/EXCHANGE en mode Point-to-Point.
+During the initial deployment, OSPF adjacencies between Cisco and Grandstream devices remained stuck in the EXSTART/EXCHANGE states when operating in Point-to-Point mode.
 
-L'investigation a impliqué des captures Wireshark, l'analyse des paquets Database Description (DBD), l'étude de la RFC 2328 et des échanges avec le support technique Grandstream.
+The investigation involved Wireshark captures, Database Description (DBD) packet analysis, a review of RFC 2328 and discussions with Grandstream technical support.
 
-Le passage en mode Broadcast a permis d'établir des adjacences stables à l'état FULL. L'équipe de développement Grandstream a également confirmé qu'un ajustement de compatibilité serait intégré dans une future version du firmware.
+Switching to Broadcast mode established stable adjacencies in the FULL state. The Grandstream development team also confirmed that a compatibility adjustment would be included in a future firmware release.
 
-**Rapport d'investigation complet**
+**Full Investigation Report**
 
 [OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](../../../Troubleshooting/2026-11-18-ospf-exstart//README.md)
 
-### Route par défaut et connectivité Internet
+### Default Route and Internet Connectivity
 
-SW-CORE assure l'interconnexion avec pfSense à travers une agrégation de liens LACP et le VLAN 50 de transit.
+SW-CORE provides connectivity to pfSense through LACP link aggregation and transit VLAN 50.
 
-Il annonce une route par défaut `0.0.0.0/0` dans le domaine OSPF sous la forme d'une route externe de type 2 (`O*E2`).
+It advertises a default route `0.0.0.0/0` within the OSPF domain as an external type 2 route (`O*E2`).
 
-pfSense reste extérieur au domaine OSPF et utilise des routes statiques pour joindre les réseaux concernés du laboratoire Cisco via SW-CORE.
+pfSense remains outside the OSPF domain and uses static routes to reach the relevant Cisco laboratory networks through SW-CORE.
 
-Une route statique flottante est également configurée sur chaque Catalyst 3850 avec une distance administrative de 120. Elle permet de conserver une route par défaut en cas de disparition de l'annonce OSPF, sous réserve que le next hop reste accessible.
+A floating static route is also configured on each Catalyst 3850 with an administrative distance of 120. It provides a fallback default route if the OSPF advertisement disappears, provided that the next hop remains reachable.
 
 ---
 
-## 🔐 Sécurité et administration
+## 🔐 Security and Management
 
-| Mécanisme | Implémentation |
+| Mechanism | Implementation |
 |---|---|
-| Segmentation réseau | VLAN distincts par groupe d'utilisateurs |
-| SSH | Administration distante chiffrée |
-| ACL de management | Restriction des accès administratifs |
-| Loopback Management | Interfaces dédiées à l'administration des équipements de distribution |
-| OSPF Passive Interfaces | Absence d'adjacences sur les réseaux utilisateurs |
-| Port Security | Sticky MAC et mode de violation Restrict |
-| BPDU Guard | Protection des ports d'accès |
-| PortFast | Activation sur les interfaces éligibles |
-| DTP Hardening | Désactivation de la négociation dynamique sur les ports concernés |
-| Native VLAN Hardening | Utilisation du VLAN 999 |
-| Blackhole VLAN | Affectation des ports inutilisés au VLAN 999 |
-| Administrative Shutdown | Désactivation administrative des ports inutilisés |
-| NTP | Synchronisation temporelle des équipements |
-| Firewall | Contrôle des flux traversant pfSense |
+| Network Segmentation | Separate VLANs for each user group |
+| SSH | Encrypted remote administration |
+| Management ACLs | Restricted administrative access |
+| Loopback Management | Dedicated interfaces for distribution switch management |
+| OSPF Passive Interfaces | No adjacencies on user networks |
+| Port Security | Sticky MAC and Restrict violation mode |
+| BPDU Guard | Access port protection |
+| PortFast | Enabled on eligible interfaces |
+| DTP Hardening | Dynamic negotiation disabled on the relevant ports |
+| Native VLAN Hardening | Use of VLAN 999 |
+| Blackhole VLAN | Unused ports assigned to VLAN 999 |
+| Administrative Shutdown | Unused ports administratively disabled |
+| NTP | Device time synchronization |
+| Firewall | Traffic control through pfSense |
 
-### Routage asymétrique
+### Asymmetric Routing
 
-La mise en place de cette architecture a permis d'identifier un problème de routage asymétrique provoquant des déconnexions SSH intermittentes lors de l'administration des équipements Cisco.
+The deployment of this architecture revealed an asymmetric routing issue causing intermittent SSH disconnections during the administration of Cisco devices.
 
-L'analyse des captures Wireshark, des messages ICMP Redirect et des états TCP de pfSense a mis en évidence des chemins aller et retour différents.
+Analysis of Wireshark captures, ICMP Redirect messages and pfSense TCP states revealed different forward and return paths.
 
-La séparation du réseau de management et du réseau de transit, associée à l'utilisation des interfaces Loopback, a permis de rétablir un chemin symétrique et des sessions SSH stables.
+Separating the management network from the transit network, combined with the use of Loopback interfaces, restored a symmetric routing path and stable SSH sessions.
 
-**Rapport d'investigation complet**
+**Full Investigation Report**
 
 [Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../Troubleshooting/2026-12-10-asymmetric-routing/README.md)
 
 ---
 
-## 🧪 Validation et tests de basculement
+## 🧪 Validation and Failover Testing
 
-### Optimisation des chemins OSPF
+### OSPF Path Optimization
 
-Lors du déploiement initial, le chemin sélectionné par OSPF pour atteindre la Loopback de SW-DC2 depuis SW-DC1 passait par le Grandstream.
+During the initial deployment, the path selected by OSPF to reach the SW-DC2 Loopback from SW-DC1 went through the Grandstream.
 
-Afin de privilégier la liaison directe entre les deux équipements de distribution, le coût OSPF a été ajusté manuellement à **90** sur les interfaces Gi1/0/24 des deux Catalyst 3850.
+To prioritize the direct link between the two distribution switches, the OSPF cost was manually adjusted to **90** on the Gi1/0/24 interfaces of both Catalyst 3850 switches.
 
-Un test de défaillance a ensuite été réalisé en désactivant administrativement cette interface sur SW-DC1 afin de vérifier la capacité d'OSPF à sélectionner un chemin alternatif.
+A failure test was then performed by administratively shutting down this interface on SW-DC1 to verify OSPF's ability to select an alternative path.
 
 **Source — SW-DC1**  
-**Destination — 10.255.20.99/32 (Loopback0 de SW-DC2)**
+**Destination — 10.255.20.99/32 (SW-DC2 Loopback0)**
 
-### 1. Fonctionnement nominal
+### 1. Normal Operation
 
-Lorsque la liaison directe est opérationnelle, SW-DC1 utilise le réseau 10.255.30.0/30 pour atteindre la Loopback de SW-DC2.
+When the direct link is operational, SW-DC1 uses the 10.255.30.0/30 network to reach the SW-DC2 Loopback.
 
-Le coût total de 91 correspond au coût de 90 configuré sur la liaison directe, auquel s'ajoute le coût de 1 de la Loopback distante.
+The total cost of 91 consists of the cost of 90 configured on the direct link plus the cost of 1 for the remote Loopback.
 
-**Table de routage — Chemin direct**
+**Routing Table — Direct Path**
 
 ![OSPF Direct Route](Pictures/ROUTING_TABLE_OSPF_P2P_COST_90.png)
 
-**Traceroute — Chemin direct**
+**Traceroute — Direct Path**
 
 ![OSPF Direct Traceroute](Pictures/COST_OSPF_P2P_90.png)
 
-### 2. Interruption de la liaison directe
+### 2. Direct Link Failure
 
-Après la désactivation de l'interface Gi1/0/24, OSPF recalcule le chemin vers la Loopback distante et installe une route alternative via SW-CORE.
+After the Gi1/0/24 interface is shut down, OSPF recalculates the path to the remote Loopback and installs an alternative route through SW-CORE.
 
-**Table de routage — Chemin alternatif**
+**Routing Table — Alternative Path**
 
 ![OSPF Alternate Route](Pictures/ROUTING_TABLE_OSPF_DEFAULT_COST.png)
 
-**Traceroute — Chemin alternatif**
+**Traceroute — Alternative Path**
 
 ![OSPF Alternate Traceroute](Pictures/INT_G24_DOWN_OSPF_REDIRECTION.png)
 
-### 3. Comparaison des résultats
+### 3. Results Comparison
 
-| Paramètre | Liaison directe active | Liaison directe interrompue |
+| Parameter | Direct Link Up | Direct Link Down |
 |---|---|---|
-| Chemin | SW-DC1 → SW-DC2 | SW-DC1 → SW-CORE → SW-DC2 |
-| Interface de sortie | Gi1/0/24 | Gi1/0/1 |
+| Path | SW-DC1 → SW-DC2 | SW-DC1 → SW-CORE → SW-DC2 |
+| Exit Interface | Gi1/0/24 | Gi1/0/1 |
 | Next Hop | 10.255.30.2 | 10.255.10.1 |
-| Type de route | OSPF Intra-Area | OSPF Intra-Area |
-| Distance administrative | 110 | 110 |
-| Métrique OSPF | 91 | 102 |
-| Nombre de sauts | 1 | 2 |
+| Route Type | OSPF Intra-Area | OSPF Intra-Area |
+| Administrative Distance | 110 | 110 |
+| OSPF Metric | 91 | 102 |
+| Hop Count | 1 | 2 |
 
-Les résultats confirment la sélection du chemin direct en fonctionnement nominal et le basculement vers un chemin alternatif via SW-CORE lors de la défaillance de la liaison inter-DC.
+The results confirm that OSPF selects the direct path under normal operating conditions and switches to an alternative path through SW-CORE when the inter-DC link fails.
 
-Dans les deux situations, la destination reste accessible grâce à une route OSPF spécifique vers la Loopback distante.
+In both scenarios, the destination remains reachable through a specific OSPF route to the remote Loopback.
 
-La route statique flottante n'intervient pas dans ce basculement.
+The floating static route does not participate in this failover.
 
 ---
 
-## Limites de l'architecture
+## Architecture Limitations
 
-La topologie triangulaire assure une redondance des chemins de niveau 3 entre les équipements participant à OSPF.
+The triangular topology provides Layer 3 path redundancy between the devices participating in OSPF.
 
-Les principaux points de défaillance identifiés sont les suivants.
+The main identified points of failure are listed below.
 
-- Une seule liaison physique entre chaque switch d'accès et son équipement de distribution.
-- Une passerelle unique pour chaque VLAN utilisateur.
-- Une dépendance à SW-CORE pour la connectivité vers pfSense.
-- Une dépendance à pfSense pour l'accès Internet.
+- A single physical link between each access switch and its distribution switch.
+- A single gateway for each user VLAN.
+- Dependency on SW-CORE for connectivity to pfSense.
+- Dependency on pfSense for Internet access.
 
-Cette architecture permet d'expérimenter la sélection dynamique des chemins et la convergence OSPF dans un environnement physique multiconstructeur.
+This architecture provides an environment for experimenting with dynamic path selection and OSPF convergence in a physical multi-vendor network.
