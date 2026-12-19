@@ -38,9 +38,9 @@ SW-DC1 routes traffic between these VLANs locally. VLAN 999 serves as the native
 
 **Layer 3 interfaces**
 
-![Local gateways and Gi1/0/1 up/up on SW-DC1](Pictures/SSHOW_IP_INTERFACE_BRIEF.webp)
+![Local gateways and Gi1/0/1 up/up on SW-DC1](Pictures/SSHOW_IP_INTERFACE_BRIEF.png)
 
-![Gi1/0/24 and Loopback0 up/up on SW-DC1](Pictures/SHOW_IP_INTERFACE_BRIEF_2.webp)
+![Gi1/0/24 and Loopback0 up/up on SW-DC1](Pictures/SHOW_IP_INTERFACE_BRIEF_2.png)
 
 ---
 
