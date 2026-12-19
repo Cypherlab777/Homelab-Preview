@@ -46,7 +46,7 @@ DHCP services for VLAN 110 were provided by SW-DC1, a Cisco Catalyst 3850 acting
 
 ### DHCP Failure and Port Security Violations
 
-![DHCP Failure and Port Security Troubleshooting](Images/DHCP-Port-Security-EN.png)
+![DHCP Failure and Port Security Troubleshooting](Diagrams/DHCP-Port-Security-EN.png)
 
 *Comparison of DHCP behavior before and after clearing the MAC address table and Port Security entries on SW-A1.*
 
