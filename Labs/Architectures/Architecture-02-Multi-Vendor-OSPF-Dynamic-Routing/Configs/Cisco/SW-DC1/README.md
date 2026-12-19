@@ -34,7 +34,7 @@ SW-DC1 routes traffic between these VLANs locally. VLAN 999 serves as the native
 
 **VLAN membership**
 
-![VLANs 110, 120 and 130 active and ports Gi1/0/2 through Gi1/0/22 assigned to VLAN 999](Pictures/SHOW_VLAN_BRIEF.webp)
+![VLANs 110, 120 and 130 active and ports Gi1/0/2 through Gi1/0/22 assigned to VLAN 999](Pictures/SHOW_VLAN_BRIEF.png)
 
 **Layer 3 interfaces**
 
