@@ -159,7 +159,7 @@ The alternate OSPF path protects connectivity between distribution switches. SW-
 
 pfSense forwards traffic for `10.255.10.99/32` to SW-CORE at `192.168.50.2`. SW-CORE uses `10.255.0.99` for management and `10.255.255.255` as its OSPF router ID.
 
-![pfSense static routes for the management addresses of the five switches via 192.168.50.2](Pictures/SHOW_STATIC_ROUTE.webp)
+![pfSense static routes for the management addresses of the five switches via 192.168.50.2](Pictures/SHOW_STATIC_ROUTE.png)
 
 ---
 
