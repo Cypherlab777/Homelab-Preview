@@ -340,7 +340,6 @@ L'accès aux services d'administration du Grandstream est restreint au poste de 
 | BPDU Guard | Protection des interfaces Edge concernées |
 | VLAN 999 | Isolation des ports inutilisés |
 | LLDP | Désactivé |
-| Timeout SSH et console | 60 minutes |
 
 ### Synchronisation horaire
 
