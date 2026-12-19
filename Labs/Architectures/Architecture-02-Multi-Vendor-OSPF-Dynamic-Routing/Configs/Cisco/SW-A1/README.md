@@ -98,7 +98,6 @@ SW-A1 is managed through a dedicated IP address within the IT VLAN.
 | Management workstation | 192.168.99.50 |
 | Remote CLI | SSHv2 |
 | Authentication | Local |
-| Console idle timeout | 60 minutes |
 
 ```cisco
 interface Vlan120
@@ -154,7 +153,7 @@ The `restrict` violation mode drops unauthorized frames while keeping the interf
 
 ### Port Security Verification
 
-![Port Security status and historical violation counters](Pictures/SW-A1/SHOW_PORT_SECURITY.webp)
+![Port Security status and historical violation counters](Pictures/SHOW_PORT_SECURITY.png)
 
 ### Understanding the Violation Counters
 
