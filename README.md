@@ -29,7 +29,7 @@ L'objectif est de documenter l'ensemble de la démarche d'ingénierie.
 
 **Infrastructure principale opérationnelle — Architecture OSPF multiconstructeur déployée.**
 
-*Dernière mise à jour — 17 décembre 2026*
+*Dernière mise à jour — 19 décembre 2026*
 
 L'infrastructure principale est opérationnelle, notamment la connectivité Internet, le pare-feu, la segmentation réseau, les accès filaires et sans fil, la connectivité IPv6 et la plateforme de virtualisation.
 
