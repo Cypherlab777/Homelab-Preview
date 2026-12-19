@@ -181,7 +181,6 @@ The documentation distinguishes between confirmed root causes, hypotheses, worka
 | `Materials/` | Hardware documentation, equipment selection, technical specifications and photographs |
 | `Labs/` | Hands-on labs, experiments and validation procedures |
 | `Labs/Architectures/` | Network architectures, design decisions and implementation details |
-| `Configs/` | Sanitized device configurations |
 | `Diagrams/` | Network topologies, SVG diagrams and editable Draw.io source files |
 | `Troubleshooting/` | Incident reports, diagnostic evidence and technical lessons learned |
 
