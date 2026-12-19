@@ -139,7 +139,7 @@ Le passage en mode Broadcast a permis d'établir des adjacences stables à l'ét
 
 **Rapport d'investigation complet**
 
-[OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](../../../Troubleshooting/OSPF/README.md)
+[OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](../../../Troubleshooting/2026-11-18-ospf-exstart//README.md)
 
 ### Route par défaut et connectivité Internet
 
