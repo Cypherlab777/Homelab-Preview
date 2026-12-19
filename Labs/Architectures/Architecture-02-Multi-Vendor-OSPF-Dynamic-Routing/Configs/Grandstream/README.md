@@ -1,89 +1,89 @@
 # Grandstream GWN7822P — SW-CORE
 
-## Présentation
+## Overview
 
-**SW-CORE** est le switch central de mon infrastructure Homelab. Il assure l'interconnexion entre le firewall pfSense, les équipements Cisco, l'environnement de virtualisation Proxmox et les différents réseaux locaux.
+**SW-CORE** is the core switch of my Homelab infrastructure. It provides connectivity between the pfSense firewall, Cisco devices, the Proxmox virtualization environment and the various local networks.
 
-Dans cette architecture, le Grandstream participe au domaine OSPF aux côtés de deux Cisco Catalyst 3850 et assure la transition entre le routage dynamique du laboratoire et le routage statique de pfSense.
+In this architecture, the Grandstream participates in the OSPF domain alongside two Cisco Catalyst 3850 switches and provides connectivity between the laboratory's dynamic routing domain and pfSense's static routing environment.
 
-| Paramètre | Valeur |
+| Parameter | Value |
 |---|---|
-| Constructeur | Grandstream |
-| Modèle | GWN7822P |
+| Manufacturer | Grandstream |
+| Model | GWN7822P |
 | Hostname | SW-CORE |
 | Firmware | 1.0.15.137 |
-| Rôle | Core Switch / Routage L3 |
-| Protocole de routage | OSPFv2 |
+| Role | Core Switch / L3 Routing |
+| Routing Protocol | OSPFv2 |
 | Router ID | 10.255.255.255 |
-| Adresse de management | 10.255.0.99/32 |
+| Management Address | 10.255.0.99/32 |
 
 ---
 
-## Architecture VLAN & Adressage IP
+## VLAN Architecture & IP Addressing
 
-### Allocation des VLANs
+### VLAN Allocation
 
-| VLAN | Nom | Fonction |
+| VLAN | Name | Purpose |
 |---|---|---|
-| 10 | FAMILLE | Réseau domestique |
-| 50 | CISCO | Transit entre pfSense et SW-CORE |
-| 99 | MGMT | Réseau de management |
-| 100 | PROXMOX | Environnement de virtualisation |
-| 250 | OSPF_DC1 | Interconnexion OSPF vers SW-DC1 |
-| 251 | OSPF_DC2 | Interconnexion OSPF vers SW-DC2 |
-| 300 | AI | Environnement dédié aux projets IA |
-| 999 | BLACKHOLE | Isolation des ports inutilisés et VLAN natif |
+| 10 | FAMILLE | Home network |
+| 50 | CISCO | Transit between pfSense and SW-CORE |
+| 99 | MGMT | Management network |
+| 100 | PROXMOX | Virtualization environment |
+| 250 | OSPF_DC1 | OSPF interconnection with SW-DC1 |
+| 251 | OSPF_DC2 | OSPF interconnection with SW-DC2 |
+| 300 | AI | Dedicated environment for AI projects |
+| 999 | BLACKHOLE | Unused port isolation and native VLAN |
 
-### Interfaces de niveau 3
+### Layer 3 Interfaces
 
-| Interface | Adresse IP | Fonction |
+| Interface | IP Address | Purpose |
 |---|---|---|
-| Loopback1 | 10.255.0.99/32 | Management SW-CORE |
-| VLAN 50 | 192.168.50.2/30 | Transit vers pfSense |
-| VLAN 250 | 10.255.10.1/30 | Interconnexion SW-DC1 |
-| VLAN 251 | 10.255.20.1/30 | Interconnexion SW-DC2 |
+| Loopback1 | 10.255.0.99/32 | SW-CORE management |
+| VLAN 50 | 192.168.50.2/30 | Transit to pfSense |
+| VLAN 250 | 10.255.10.1/30 | SW-DC1 interconnection |
+| VLAN 251 | 10.255.20.1/30 | SW-DC2 interconnection |
 
-![Interfaces IPv4 du Grandstream](Pictures/SHOW_IP_INTERFACE.png)
+![Grandstream IPv4 interfaces](Pictures/SHOW_IP_INTERFACE.png)
 
-Les quatre interfaces IPv4 utilisées dans cette architecture sont opérationnelles (`UP/UP`).
+All four IPv4 interfaces used in this architecture are operational (`UP/UP`).
 
-Le management repose sur une interface Loopback dédiée. La SVI du VLAN 99 a été supprimée à la suite d'une investigation concernant un problème de routage asymétrique.
+Management relies on a dedicated Loopback interface. The VLAN 99 SVI was removed following an investigation into an asymmetric routing issue.
 
 ---
 
-## Interconnexions physiques & Trunking
+## Physical Interconnections & Trunking
 
-| Interface | Mode | Fonction |
+| Interface | Mode | Purpose |
 |---|---|---|
-| eth1/0/1 | Access VLAN 250 | Interconnexion OSPF SW-DC1 |
-| eth1/0/2 | Access VLAN 251 | Interconnexion OSPF SW-DC2 |
+| eth1/0/1 | Access VLAN 250 | SW-DC1 OSPF interconnection |
+| eth1/0/2 | Access VLAN 251 | SW-DC2 OSPF interconnection |
 | eth1/0/3 | Access VLAN 99 | Management |
-| eth1/0/4 | Trunk 802.1Q | Uplink Zyxel |
-| eth1/0/8 | Access VLAN 10 | Réseau domestique |
-| eth1/0/21 | Access VLAN 99 | Management Proxmox |
-| eth1/0/22 | Trunk 802.1Q | Réseaux virtuels Proxmox |
-| eth1/0/23–24 | LACP — LAG1 | Interconnexion pfSense |
+| eth1/0/4 | 802.1Q Trunk | Zyxel uplink |
+| eth1/0/8 | Access VLAN 10 | Home network |
+| eth1/0/21 | Access VLAN 99 | Proxmox management |
+| eth1/0/22 | 802.1Q Trunk | Proxmox virtual networks |
+| eth1/0/23–24 | LACP — LAG1 | pfSense interconnection |
 
-### Agrégation de liens vers pfSense
+### Link Aggregation to pfSense
 
-La configuration prévoit une agrégation de deux interfaces physiques au sein de l'interface logique LAG1.
+The configuration aggregates two physical interfaces into the logical LAG1 interface.
 
-| Paramètre | Configuration |
+| Parameter | Configuration |
 |---|---|
-| Protocole | LACP |
+| Protocol | LACP |
 | Mode | Active |
-| Interfaces membres | eth1/0/23 et eth1/0/24 |
-| Vitesse configurée | 2,5 Gbit/s |
-| VLAN natif | 999 |
-| VLANs autorisés | 10, 50, 99, 100, 300, 999 |
+| Member interfaces | eth1/0/23 and eth1/0/24 |
+| Configured speed | 2.5 Gbit/s |
+| Native VLAN | 999 |
+| Allowed VLANs | 10, 50, 99, 100, 300, 999 |
 | DHCP Snooping | Trusted |
 | Dynamic ARP Inspection | Trusted |
 
 ---
 
-## Configuration OSPFv2
+## OSPFv2 Configuration
 
-SW-CORE participe au domaine OSPF au sein de l'Area 0 avec les deux switches de distribution Cisco Catalyst 3850.
+SW-CORE participates in the OSPF domain within Area 0 alongside the two Cisco Catalyst 3850 distribution switches.
 
 ```text
 router ospf
@@ -94,139 +94,139 @@ router ospf
  default-route-advertise always metric 1 metric-type 2
 ```
 
-Le Router ID OSPF est configuré manuellement et reste distinct de l'adresse IP de management portée par Loopback1.
+The OSPF Router ID is manually configured and remains distinct from the management IP address assigned to Loopback1.
 
-### Interfaces OSPF
+### OSPF Interfaces
 
-Les interconnexions Grandstream–Cisco reposent sur deux VLANs dédiés disposant chacun de leur propre sous-réseau /30.
+The Grandstream–Cisco interconnections rely on two dedicated VLANs, each with its own /30 subnet.
 
-| Paramètre | SW-DC1 | SW-DC2 |
+| Parameter | SW-DC1 | SW-DC2 |
 |---|---|---|
-| Interface Grandstream | eth1/0/1 | eth1/0/2 |
-| Interface logique | VLAN 250 | VLAN 251 |
-| Interface Cisco | Gi1/0/1 | Gi1/0/2 |
-| Adresse Grandstream | 10.255.10.1/30 | 10.255.20.1/30 |
-| Adresse Cisco | 10.255.10.2/30 | 10.255.20.2/30 |
+| Grandstream interface | eth1/0/1 | eth1/0/2 |
+| Logical interface | VLAN 250 | VLAN 251 |
+| Cisco interface | Gi1/0/1 | Gi1/0/2 |
+| Grandstream address | 10.255.10.1/30 | 10.255.20.1/30 |
+| Cisco address | 10.255.10.2/30 | 10.255.20.2/30 |
 | Area | 0 | 0 |
 | Network Type | Broadcast | Broadcast |
-| Coût OSPF Grandstream | 1 | 1 |
+| Grandstream OSPF cost | 1 | 1 |
 | MTU | 1500 | 1500 |
 | Hello / Dead Interval | 10s / 40s | 10s / 40s |
 
-Les interfaces physiques du Grandstream fonctionnent en mode access, tandis que le routage et OSPF sont configurés sur les interfaces VLAN correspondantes.
+The Grandstream physical interfaces operate in access mode, while routing and OSPF are configured on the corresponding VLAN interfaces.
 
-Du côté Cisco, les interconnexions utilisent des interfaces physiques routées configurées avec `no switchport`.
+On the Cisco side, the interconnections use routed physical interfaces configured with `no switchport`.
 
 
 **VLAN 250 — SW-DC1**
 
-![Interface OSPF VLAN 250](Pictures/SHOW_IP_OSPF_VLAN_250.png)
+![OSPF interface VLAN 250](Pictures/SHOW_IP_OSPF_VLAN_250.png)
 
 **VLAN 251 — SW-DC2**
 
-![Interface OSPF VLAN 251](Pictures/SHOW_IP_OSPF_VLAN_251.png)
+![OSPF interface VLAN 251](Pictures/SHOW_IP_OSPF_VLAN_251.png)
 
 
-### Voisinages OSPF
+### OSPF Adjacencies
 
-| Voisin | Router ID | Adresse voisine | Interface | État |
+| Neighbor | Router ID | Neighbor Address | Interface | State |
 |---|---|---|---|---|
 | SW-DC1 | 10.255.10.99 | 10.255.10.2 | VLAN 250 | FULL/Backup |
 | SW-DC2 | 10.255.20.99 | 10.255.20.2 | VLAN 251 | FULL/Backup |
 
-![Voisinages OSPF du Grandstream](Pictures/SHOW_IP_OSPF_NEIGHBOR.png)
+![Grandstream OSPF adjacencies](Pictures/SHOW_IP_OSPF_NEIGHBOR.png)
 
-SW-CORE occupe le rôle de Designated Router (DR) sur les deux segments, tandis que les Catalyst 3850 occupent le rôle de Backup Designated Router (BDR) sur leurs segments respectifs.
+SW-CORE acts as the Designated Router (DR) on both segments, while the Catalyst 3850 switches act as Backup Designated Routers (BDRs) on their respective segments.
 
-Au moment de la capture, les deux adjacences sont établies depuis plus de 46 heures.
+At the time of the capture, both adjacencies had been established for more than 46 hours.
 
-### Interopérabilité Grandstream — Cisco
+### Grandstream — Cisco Interoperability
 
-Lors du déploiement initial, les adjacences OSPF configurées en mode Point-to-Point restaient bloquées pendant les phases EXSTART et EXCHANGE.
+During the initial deployment, OSPF adjacencies configured in Point-to-Point mode remained stuck during the EXSTART and EXCHANGE phases.
 
-L'investigation a nécessité plusieurs tests comparatifs, des captures Wireshark, une analyse des paquets DBD et des échanges avec le support technique Grandstream.
+The investigation involved several comparative tests, Wireshark captures, DBD packet analysis and discussions with Grandstream technical support.
 
-Le passage en mode Broadcast sur les deux extrémités a permis d'établir les adjacences en état FULL.
+Switching both ends to Broadcast mode established the adjacencies in the FULL state.
 
-| Interconnexion | Network Type | Résultat |
+| Interconnection | Network Type | Result |
 |---|---|---|
 | Grandstream ↔ Cisco | Point-to-Point | EXSTART / EXCHANGE |
 | Grandstream ↔ Cisco | Broadcast | FULL |
 | Cisco ↔ Cisco | Point-to-Point | FULL |
 
-Le support Grandstream a confirmé qu'un ajustement de compatibilité serait intégré dans une future version du firmware.
+Grandstream support confirmed that a compatibility adjustment would be included in a future firmware release.
 
-**Rapport de troubleshooting**
+**Troubleshooting Report**
 
 [OSPF Adjacency Stuck in EXSTART/EXCHANGE — Cisco Catalyst 3850 & Grandstream GWN7822P](../../../../../Troubleshooting/2026-11-18-ospf-exstart/README.md)
 
 ---
 
-## Routage dynamique & Sélection des chemins
+## Dynamic Routing & Path Selection
 
-### Annonce de la route par défaut
+### Default Route Advertisement
 
-SW-CORE assure l'injection d'une route par défaut dans le domaine OSPF.
+SW-CORE injects a default route into the OSPF domain.
 
 ```text
 default-route-advertise always metric 1 metric-type 2
 ```
 
-Les deux Catalyst 3850 apprennent cette route sous la forme `O*E2` dans leur table de routage.
+Both Catalyst 3850 switches learn this route as `O*E2` in their routing tables.
 
 > [!NOTE]
-> Le paramètre `always` entraîne une annonce inconditionnelle de la route par défaut. Une perte de connectivité vers pfSense pourrait donc provoquer un blackholing du trafic externe si les adjacences OSPF restent opérationnelles.
-> Dans l'architecture actuelle, l'impact supplémentaire de ce comportement reste limité puisque pfSense constitue l'unique point de sortie vers Internet. Le retrait de l'annonce OSPF ne permettrait pas de rétablir la connectivité en l'absence d'un chemin alternatif.
+> The `always` parameter causes the default route to be advertised unconditionally. A loss of connectivity to pfSense could therefore result in external traffic being blackholed if the OSPF adjacencies remain operational.
+> In the current architecture, the additional impact of this behavior remains limited because pfSense is the only Internet exit point. Withdrawing the OSPF advertisement would not restore connectivity in the absence of an alternative path.
 
-### Table de routage IPv4
+### IPv4 Routing Table
 
-SW-CORE combine des réseaux directement connectés, des routes statiques et des routes apprises dynamiquement via OSPF.
+SW-CORE combines directly connected networks, static routes and routes dynamically learned through OSPF.
 
-![Table de routage IPv4 du Grandstream](Pictures/SHOW_IP_ROUTE.png)
+![Grandstream IPv4 routing table](Pictures/SHOW_IP_ROUTE.png)
 
-Les six réseaux utilisateurs et les deux loopbacks de management des Catalyst 3850 sont appris dynamiquement.
+All six user networks and both Catalyst 3850 management loopbacks are learned dynamically.
 
-### Calcul des coûts OSPF
+### OSPF Cost Calculation
 
-Les interfaces OSPF du Grandstream disposent d'un coût manuel de 1.
+The Grandstream OSPF interfaces have a manually configured cost of 1.
 
-Les Catalyst 3850 utilisent une bande passante de référence de 100 Gbit/s, tandis que leur interconnexion directe dispose d'un coût manuel de 90.
+The Catalyst 3850 switches use a reference bandwidth of 100 Gbit/s, while their direct interconnection has a manually configured cost of 90.
 
-| Destination | Calcul | Coût total |
+| Destination | Calculation | Total Cost |
 |---|---|---:|
-| Loopbacks des Catalyst 3850 | 1 + 1 | 2 |
-| Réseaux utilisateurs | 1 + 100 | 101 |
-| Interconnexion SW-DC1 ↔ SW-DC2 | 1 + 90 | 91 |
+| Catalyst 3850 loopbacks | 1 + 1 | 2 |
+| User networks | 1 + 100 | 101 |
+| SW-DC1 ↔ SW-DC2 interconnection | 1 + 90 | 91 |
 
-Ces résultats illustrent le fonctionnement cumulatif et directionnel des coûts OSPF.
+These results illustrate the cumulative and directional nature of OSPF costs.
 
 ### Equal-Cost Multi-Path (ECMP)
 
-Deux chemins de coût identique sont installés vers le réseau d'interconnexion entre les Catalyst 3850.
+Two equal-cost paths are installed toward the interconnection network between the Catalyst 3850 switches.
 
-| Destination | Next hop | Interface | Coût |
+| Destination | Next hop | Interface | Cost |
 |---|---|---|---:|
 | 10.255.30.0/30 | 10.255.10.2 | VLAN 250 | 91 |
 | 10.255.30.0/30 | 10.255.20.2 | VLAN 251 | 91 |
 
-La présence simultanée de ces deux chemins dans la table de routage illustre le fonctionnement d'ECMP.
+The simultaneous presence of these two paths in the routing table illustrates how ECMP operates.
 
 ---
 
-## Routage statique & Route Summarization
+## Static Routing & Route Summarization
 
-### Interconnexion avec pfSense
+### Interconnection with pfSense
 
-pfSense ne participe pas au processus OSPF.
+pfSense does not participate in the OSPF routing process.
 
-L'interconnexion entre le domaine de routage dynamique et le firewall repose sur un réseau de transit dédié et des routes statiques.
+The interconnection between the dynamic routing domain and the firewall relies on a dedicated transit network and static routes.
 
-| Équipement | Adresse IP |
+| Device | IP Address |
 |---|---|
 | pfSense | 192.168.50.1/30 |
 | SW-CORE | 192.168.50.2/30 |
 
-### Configuration du Grandstream
+### Grandstream Configuration
 
 ```text
 ip unicast-routing
@@ -235,128 +235,128 @@ ip route 192.168.99.0/24 192.168.50.1
 ip route 10.255.0.0/19 null0
 ```
 
-| Destination | Next hop | Fonction |
+| Destination | Next hop | Purpose |
 |---|---|---|
-| 0.0.0.0/0 | 192.168.50.1 | Route par défaut |
-| 192.168.99.0/24 | 192.168.50.1 | Retour vers le réseau de management |
-| 10.255.0.0/19 | Null0 | Route de rejet |
+| 0.0.0.0/0 | 192.168.50.1 | Default route |
+| 192.168.99.0/24 | 192.168.50.1 | Return path to the management network |
+| 10.255.0.0/19 | Null0 | Discard route |
 
-### Routes statiques sur pfSense
+### Static Routes on pfSense
 
-Les routes statiques configurées sur pfSense utilisent l'adresse de transit de SW-CORE comme next hop.
+The static routes configured on pfSense use the SW-CORE transit address as their next hop.
 
-![Routes statiques configurées sur pfSense](Pictures/SHOW_STATIC_ROUTE.png)
+![Static routes configured on pfSense](Pictures/SHOW_STATIC_ROUTE.png)
 
-| Destination | Next hop | Fonction |
+| Destination | Next hop | Purpose |
 |---|---|---|
-| 10.255.0.99/32 | 192.168.50.2 | Management SW-CORE |
-| 10.255.10.99/32 | 192.168.50.2 | Management SW-DC1 |
-| 10.255.20.99/32 | 192.168.50.2 | Management SW-DC2 |
-| 10.255.0.0/19 | 192.168.50.2 | Résumé des réseaux d'infrastructure OSPF |
-| 172.16.120.99/32 | 192.168.50.2 | Management SW-A1 |
-| 172.16.220.99/32 | 192.168.50.2 | Management SW-A2 |
+| 10.255.0.99/32 | 192.168.50.2 | SW-CORE management |
+| 10.255.10.99/32 | 192.168.50.2 | SW-DC1 management |
+| 10.255.20.99/32 | 192.168.50.2 | SW-DC2 management |
+| 10.255.0.0/19 | 192.168.50.2 | OSPF infrastructure network summary |
+| 172.16.120.99/32 | 192.168.50.2 | SW-A1 management |
+| 172.16.220.99/32 | 192.168.50.2 | SW-A2 management |
 
-Le préfixe `10.255.0.0/19` couvre la plage d'adresses comprise entre `10.255.0.0` et `10.255.31.255`.
+The `10.255.0.0/19` prefix covers the address range from `10.255.0.0` to `10.255.31.255`.
 
-Les routes spécifiques /32 vers les loopbacks sont conservées dans la configuration de pfSense, bien qu'elles soient également couvertes par le résumé.
+The specific /32 routes to the loopbacks are retained in the pfSense configuration, although they are also covered by the summary route.
 
-### Prévention des boucles de routage avec Null0
+### Routing Loop Prevention with Null0
 
-Le résumé /19 englobe également des destinations qui ne correspondent à aucun réseau actuellement déployé.
+The /19 summary also includes destinations that do not correspond to any currently deployed network.
 
-Sans route de rejet, une destination inconnue comprise dans ce résumé pourrait entraîner une boucle de routage entre pfSense et SW-CORE en raison de leurs routes respectives.
+Without a discard route, an unknown destination within this summary could cause a routing loop between pfSense and SW-CORE due to their respective routes.
 
-Une route statique vers Null0 est donc configurée sur le Grandstream.
+A static route to Null0 is therefore configured on the Grandstream.
 
 ```text
 ip route 10.255.0.0/19 null0
 ```
 
-Cette route apparaît dans la table de routage avec le flag `B` (Blackhole).
+This route appears in the routing table with the `B` (Blackhole) flag.
 
-### Application du Longest Prefix Match
+### Applying Longest Prefix Match
 
-| Destination | Préfixe sélectionné | Action |
+| Destination | Selected Prefix | Action |
 |---|---|---|
-| 10.255.0.99 | 10.255.0.99/32 | Loopback locale |
+| 10.255.0.99 | 10.255.0.99/32 | Local loopback |
 | 10.255.10.99 | 10.255.10.99/32 | OSPF via SW-DC1 |
 | 10.255.20.99 | 10.255.20.99/32 | OSPF via SW-DC2 |
 | 10.255.30.1 | 10.255.30.0/30 | OSPF — ECMP |
-| 10.255.15.50 | 10.255.0.0/19 | Rejet via Null0 |
+| 10.255.15.50 | 10.255.0.0/19 | Discard via Null0 |
 | 8.8.8.8 | 0.0.0.0/0 | pfSense |
 
-Les routes plus spécifiques restent prioritaires sur la route de rejet grâce au Longest Prefix Match.
+More specific routes take precedence over the discard route through Longest Prefix Match.
 
 ---
 
-## Management & Routage asymétrique
+## Management & Asymmetric Routing
 
-Le management de SW-CORE repose sur une interface Loopback dédiée.
+SW-CORE management relies on a dedicated Loopback interface.
 
 ```text
 interface loopback1
  ip address 10.255.0.99/32
 ```
 
-Contrairement aux loopbacks des Catalyst 3850, cette interface n'est pas explicitement intégrée au processus OSPF.
+Unlike the Catalyst 3850 loopbacks, this interface is not explicitly included in the OSPF routing process.
 
-### Problématique initiale
+### Initial Issue
 
-Dans une configuration précédente, SW-CORE disposait d'une SVI directement connectée au VLAN 99, partagé avec pfSense et le poste de management.
+In a previous configuration, SW-CORE had an SVI directly connected to VLAN 99, which was shared with pfSense and the management workstation.
 
-Cette configuration permettait au trafic retour de contourner pfSense, provoquant des déconnexions SSH intermittentes et l'apparition de messages ICMP Redirect.
+This configuration allowed return traffic to bypass pfSense, causing intermittent SSH disconnections and ICMP Redirect messages.
 
-### Solution mise en place
+### Implemented Solution
 
-- Suppression de la SVI VLAN 99 sur SW-CORE.
-- Utilisation de loopbacks de management sur les équipements de niveau 3.
-- Utilisation du réseau de transit `192.168.50.0/30`.
-- Configuration des routes statiques nécessaires sur pfSense.
-- Configuration d'une route de retour vers le réseau de management sur SW-CORE.
+- Removal of the VLAN 99 SVI from SW-CORE.
+- Use of management loopbacks on Layer 3 devices.
+- Use of the `192.168.50.0/30` transit network.
+- Configuration of the required static routes on pfSense.
+- Configuration of a return route to the management network on SW-CORE.
 
-Cette modification a permis de rétablir un chemin symétrique à travers le firewall et de stabiliser les sessions SSH.
+This change restored a symmetric path through the firewall and stabilized SSH sessions.
 
-**Rapport de troubleshooting**
+**Troubleshooting Report**
 
 [Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../../../Troubleshooting/2026-12-10-asymmetric-routing/README.md)
 
 ---
 
-## Sécurité & Durcissement
+## Security & Hardening
 
-L'accès aux services d'administration du Grandstream est restreint au poste de management au moyen de l'ACL `MGMT_ONLY`.
+Access to the Grandstream management services is restricted to the management workstation through the `MGMT_ONLY` ACL.
 
-| Mécanisme | Implémentation |
+| Mechanism | Implementation |
 |---|---|
-| Management ACL | Adresse source autorisée 192.168.99.50/32 |
+| Management ACL | Authorized source address 192.168.99.50/32 |
 | SSH | TCP/22 |
 | HTTPS | TCP/443 |
-| DHCP Snooping | VLANs 10 et 100 |
-| Dynamic ARP Inspection | VLANs 10 et 100 |
-| Port Security | Interfaces d'accès concernées |
-| Sticky MAC Learning | Apprentissage des adresses MAC sécurisées |
-| Restrict Mode | Filtrage des trames en violation |
-| Spanning Tree | Prévention des boucles de niveau 2 |
-| BPDU Guard | Protection des interfaces Edge concernées |
-| VLAN 999 | Isolation des ports inutilisés |
-| LLDP | Désactivé |
+| DHCP Snooping | VLANs 10 and 100 |
+| Dynamic ARP Inspection | VLANs 10 and 100 |
+| Port Security | Relevant access interfaces |
+| Sticky MAC Learning | Secure MAC address learning |
+| Restrict Mode | Filtering of violating frames |
+| Spanning Tree | Layer 2 loop prevention |
+| BPDU Guard | Protection of the relevant Edge interfaces |
+| VLAN 999 | Unused port isolation |
+| LLDP | Disabled |
 
-### Synchronisation horaire
+### Time Synchronization
 
-SW-CORE utilise pfSense comme serveur de référence pour la synchronisation horaire via SNTP.
+SW-CORE uses pfSense as its reference server for time synchronization through SNTP.
 
 ```text
 sntp host 192.168.99.1 port 123
 ```
 
-La synchronisation horaire facilite la corrélation des événements entre les différents équipements lors des investigations réseau.
+Time synchronization facilitates event correlation across different devices during network investigations.
 
 ---
 
-## Fichiers de configuration
+## Configuration Files
 
-La configuration publiée a été nettoyée afin de retirer les informations d'authentification et de masquer les identifiants matériels sensibles.
+The published configuration has been sanitized to remove authentication credentials and mask sensitive hardware identifiers.
 
-Elle est destinée à la documentation technique du laboratoire et ne constitue pas une sauvegarde complète permettant une restauration intégrale de l'équipement.
+It is intended for technical laboratory documentation and does not constitute a complete backup suitable for full device restoration.
 
-[Consulter la configuration de SW-CORE](Configs/show_running-config_SW-CORE.txt)
+[View the SW-CORE configuration](Configs/show_running-config_SW-CORE.txt)
