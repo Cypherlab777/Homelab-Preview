@@ -24,7 +24,6 @@ This architecture introduces Layer 3 routed links, distribution switch managemen
 - Path optimization through OSPF cost adjustments.
 - Inter-VLAN routing and DHCP services on the Catalyst 3850 switches.
 - OSPF failover validation during a link failure.
-- Investigation of OSPF interoperability and asymmetric routing issues.
 - Investigation of OSPF interoperability, asymmetric routing and DHCP issues caused by Port Security violations.
 
 ---
