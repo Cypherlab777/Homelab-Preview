@@ -72,8 +72,8 @@ Le homelab associe des équipements réseau professionnels, une plateforme dédi
 | Zyxel GS1200-8HP v3 | Switch d'accès administrable | [Matériel](Materials/Zyxel/README.md) |
 | Grandstream GWN7660E | Point d'accès Wi-Fi 6 | [Matériel](Materials/Grandstream%20AP/README.md) |
 | GMKtec NucBox K8 Plus | Hôte de virtualisation Proxmox VE | [Matériel](Materials/Mini-PC%20Proxmox/README.md) |
-| 2 × Cisco Catalyst 3850 | Cœur et distribution du réseau — Commutation de couche 3 | [Matériel-01](Materials/Cisco-Switchs/Cisco-3850-1/README.md) · [Matériel-01](Materials/Cisco-Switchs/Cisco-3850-2/README.md) |
-| 2 × Cisco Catalyst 2960-X | Couche d'accès — Commutation de couche 2 | [Matériel-01](/Materials/Cisco-Switchs/Cisco-2960x-1/README.md) · [Matériel-01](/Materials/Cisco-Switchs/Cisco-2960x-2/README.md) |
+| 2 × Cisco Catalyst 3850 | Cœur et distribution du réseau — Commutation de couche 3 | [Matériel-01](Materials/Cisco-Switchs/Cisco-3850-1/README.md)  [Matériel-02](Materials/Cisco-Switchs/Cisco-3850-2/README.md) |
+| 2 × Cisco Catalyst 2960-X | Couche d'accès — Commutation de couche 2 | [Matériel-01](/Materials/Cisco-Switchs/Cisco-2960x-1/README.md)  [Matériel-02](/Materials/Cisco-Switchs/Cisco-2960x-2/README.md) |
 | Baie Lanberg 15U | Infrastructure physique | [Matériel](Materials/Rack/README.md) |
 | Onduleur Atlantis A03-HP2003 | Protection électrique et alimentation de secours | [Matériel](Materials/UPS/README.md) |
 
