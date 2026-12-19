@@ -207,11 +207,11 @@ Le coût total de 91 correspond au coût de 90 configuré sur la liaison directe
 
 **Table de routage — Chemin direct**
 
-![OSPF Direct Route](Pictures/ROUTING_TABLE_OSPF_P2P_COST_90.webp)
+![OSPF Direct Route](Pictures/ROUTING_TABLE_OSPF_P2P_COST_90.png)
 
 **Traceroute — Chemin direct**
 
-![OSPF Direct Traceroute](Pictures/COST_OSPF_P2P_90.webp)
+![OSPF Direct Traceroute](Pictures/COST_OSPF_P2P_90.png)
 
 ### 2. Interruption de la liaison directe
 
@@ -219,11 +219,11 @@ Après la désactivation de l'interface Gi1/0/24, OSPF recalcule le chemin vers 
 
 **Table de routage — Chemin alternatif**
 
-![OSPF Alternate Route](Pictures/ROUTING_TABLE_OSPF_DEFAULT_COST.webp)
+![OSPF Alternate Route](Pictures/ROUTING_TABLE_OSPF_DEFAULT_COST.png)
 
 **Traceroute — Chemin alternatif**
 
-![OSPF Alternate Traceroute](Pictures/INT_G24_DOWN_OSPF_REDIRECTION.webp)
+![OSPF Alternate Traceroute](Pictures/INT_G24_DOWN_OSPF_REDIRECTION.png)
 
 ### 3. Comparaison des résultats
 
