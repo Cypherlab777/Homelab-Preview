@@ -221,12 +221,7 @@ SW-A1 uses its management SVI as the source interface for NTP communication.
 | 10.255.20.99 | SW-DC2 | Standard |
 | 192.168.99.1 | pfSense | Standard |
 
-```cisco
-ntp source Vlan120
-ntp server 192.168.99.1
-ntp server 10.255.10.99 prefer
-ntp server 10.255.20.99
-```
+![NTP associations](Pictures/SHOW_NTP_ASSO.png)
 
 Multiple NTP sources are configured to provide alternative time references and support consistent event timestamps across the infrastructure.
 
@@ -251,6 +246,39 @@ line vty 5 15
  login local
  transport input ssh
 ```
+### SSH Compatibility — Legacy Cisco IOS
+
+During the deployment of SW-A1, I encountered SSH compatibility issues between a modern SSH client and the legacy Cisco IOS release running on the switch.
+
+| Parameter | Value |
+|---|---|
+| Platform | Cisco Catalyst 2960-X |
+| IOS version | 15.2(2)E7 |
+| SSH configuration | SSHv2 |
+| Management address | 172.16.120.99 |
+
+Although the switch was reachable and TCP connectivity on port 22 was established, SSH negotiation failed before user authentication.
+
+The following errors were observed during troubleshooting:
+
+- `no matching key exchange method found`
+- `no matching MAC found`
+
+Further investigation using `show ip ssh` and the available SSH server configuration commands revealed limitations in the cryptographic algorithms supported by this IOS release.
+
+The switch offered legacy SHA-1-based key exchange methods and the following message authentication algorithms:
+
+- `hmac-sha1`
+- `hmac-sha1-96`
+
+These limitations can cause compatibility issues with modern SSH clients and their default security policies.
+
+> [!NOTE]
+> Enforcing SSHv2 alone does not guarantee compatibility with modern SSH clients. Both endpoints must also support a common set of cryptographic algorithms.
+
+### Planned Improvement
+
+Evaluate a Cisco IOS upgrade to improve SSH compatibility and security, subject to hardware compatibility, software availability and licensing requirements.
 
 ### Implemented Security Controls
 
