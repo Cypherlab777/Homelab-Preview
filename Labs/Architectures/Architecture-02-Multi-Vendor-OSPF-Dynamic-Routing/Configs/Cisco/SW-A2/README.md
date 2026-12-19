@@ -209,7 +209,7 @@ The investigation demonstrated how an existing secure MAC address association ca
 
 ### Related Troubleshooting Report
 
-[DHCP Failure Caused by Port Security Violations](/Troubleshooting/DHCP-Failure-Caused-by-Port-Security-Violations/README.md)
+[DHCP Failure Caused by Port Security Violations](../../../../../../Troubleshooting/2026-12-17-dhcp-port-security/README.md)
 
 The report covers packet captures, MAC address analysis, root cause identification, remediation and validation on SW-A1.
 
