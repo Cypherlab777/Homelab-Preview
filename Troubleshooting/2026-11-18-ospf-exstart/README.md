@@ -3,7 +3,8 @@
 **Date:** November 18–25, 2026  
 **Environment:** Personal Homelab — Cisco / Grandstream  
 **Category:** Networking / OSPF / Interoperability  
-**Status:** Open — Workaround validated on VLANs 250 and 251 — Firmware compatibility adjustment planned by the vendor (no ETA)**Root cause:** Vendor-identified, not independently verified  
+**Status:** Open — Workaround validated on VLANs 250 and 251 — Firmware compatibility adjustment planned by the vendor (no ETA)
+**Root cause:** Vendor-identified, not independently verified  
 **Vendor support:** Grandstream — Cause identified, firmware adjustment planned  
 **Last update:** December 19, 2026
 
