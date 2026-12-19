@@ -35,7 +35,7 @@ Rapid-PVST+ root bridge alignment and redundant access-layer connectivity.*
 
 | Équipement | Modèle | Fonction | Documentation |
 |---|---|---|---|
-| SW-CORE | Grandstream GWN7822P | Central switching and upstream connectivity | [README](Configs/Grandstream/SW-CORE/README.md) |
+| SW-CORE | Grandstream GWN7822P | Central switching and upstream connectivity | [SW-CORE](Configs/Grandstream/README.md) |
 | SW-DC1 | Catalyst 3850 | Core / Distribution — Layer 3 | [SW-DC1](Configs/Cisco/SW-DC1/README.md) |
 | SW-DC2 | Catalyst 3850 | Core / Distribution — Layer 3 | [SW-DC2](Configs/Cisco/SW-DC2/README.md) |
 | SW-A1 | Catalyst 2960-X | Access Layer — Layer 2 | [SW-A1](Configs/Cisco/SW-A1/README.md) |
