@@ -257,6 +257,8 @@ During the deployment of SW-A1, I encountered SSH compatibility issues between a
 | SSH configuration | SSHv2 |
 | Management address | 172.16.120.99 |
 
+![SSH configuration and supported cryptographic algorithms](Pictures/SHOW_IP_SSH.png)
+
 Although the switch was reachable and TCP connectivity on port 22 was established, SSH negotiation failed before user authentication.
 
 The following errors were observed during troubleshooting:
