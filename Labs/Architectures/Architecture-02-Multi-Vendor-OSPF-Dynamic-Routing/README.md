@@ -182,7 +182,7 @@ La séparation du réseau de management et du réseau de transit, associée à l
 
 **Rapport d'investigation complet**
 
-[Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../Troubleshooting/Asymmetric-Routing/README.md)
+[Asymmetric Routing — SSH Disconnections, ICMP Redirects & pfSense Stateful Firewall](../../../Troubleshooting/2026-12-10-asymmetric-routing/README.md)
 
 ---
 
