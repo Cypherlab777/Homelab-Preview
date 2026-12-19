@@ -35,7 +35,7 @@ The default gateways are hosted on SW-DC1 through dedicated Switch Virtual Inter
 | Gi1/0/23 | Trunk | Uplink to SW-DC1 |
 | Gi1/0/24–28 | 999 | Unused ports — Administratively disabled |
 
-![VLAN membership and access port allocation](Pictures/SW-A1/SHOW_VLAN_BRIEF.webp)
+![VLAN membership and access port allocation](/Pictures/SHOW_VLAN_BRIEF.png)
 
 ---
 
@@ -52,14 +52,8 @@ SW-A1 connects to SW-DC1 through a single IEEE 802.1Q trunk.
 | Native VLAN | 999 |
 | Allowed VLANs | 110, 120, 130 |
 
-```cisco
-interface GigabitEthernet1/0/23
- description UPLINK_DC1
- switchport access vlan 130
- switchport trunk native vlan 999
- switchport trunk allowed vlan 110,120,130
- switchport mode trunk
-```
+![Trunk Configurations](/Pictures/SHOW_INTERFACE_TRUNK.png)
+
 
 The trunk carries the three local VLANs toward their respective default gateways on SW-DC1.
 
