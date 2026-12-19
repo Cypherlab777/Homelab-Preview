@@ -198,7 +198,7 @@ Successful DHCP DORA exchanges and stable violation counters confirmed the resol
 
 **Full Investigation Report**
 
-[DHCP Failure Caused by Port Security Violations — Cisco Catalyst 2960-X](../../../Troubleshooting/DHCP-Failure-Caused-by-Port-Security-Violations/README.md)
+[DHCP Failure Caused by Port Security Violations — Cisco Catalyst 2960-X](../../../Troubleshooting/2026-12-17-dhcp-port-security/README.md)
 
 ---
 
