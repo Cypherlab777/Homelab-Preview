@@ -108,7 +108,7 @@ The static route can take over if the OSPF default disappears and the next hop r
 
 SW-DC1 reaches the SW-DC2 loopback (`10.255.20.99/32`) directly via `10.255.30.2` at cost 91. The route to the separate transit network `10.255.20.0/30` goes through SW-CORE at cost 101.
 
-![SW-DC1 routing table showing the OSPF E2 default via SW-CORE and the direct route to the SW-DC2 loopback](Pictures/SHOW_IP_ROUTE.webp)
+![SW-DC1 routing table showing the OSPF E2 default via SW-CORE and the direct route to the SW-DC2 loopback](Pictures/SHOW_IP_ROUTE.png)
 
 After I shut down Gi1/0/24, SW-DC1 reached the same loopback through SW-CORE at cost 102. In both cases, an intra-area OSPF route to the /32 carried the traffic. The architecture README contains the before-and-after routing tables and traceroutes.
 
