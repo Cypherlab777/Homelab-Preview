@@ -1,52 +1,52 @@
 # Grandstream GWN7822P — SW-CORE
 
-## Présentation
+## Overview
 
-**SW-CORE** est le switch central de mon infrastructure Homelab. Il assure l'interconnexion entre le firewall pfSense, les équipements Cisco, l'environnement de virtualisation Proxmox et les différents réseaux locaux.
+**SW-CORE** is the core switch of my Homelab infrastructure. It provides connectivity between the pfSense firewall, Cisco devices, the Proxmox virtualization environment and the various local networks.
 
-Dans cette première architecture, le Grandstream assure principalement des fonctions de commutation de niveau 2, de segmentation VLAN et de sécurisation des accès réseau.
+In this first architecture, the Grandstream primarily provides Layer 2 switching, VLAN segmentation and network access security.
 
-Les fonctions de routage inter-VLAN et de redondance des passerelles du laboratoire Cisco sont assurées par les deux Catalyst 3850 au sein d'une architecture Collapsed Core.
+Inter-VLAN routing and gateway redundancy for the Cisco lab are handled by the two Catalyst 3850 switches within a Collapsed Core architecture.
 
-| Paramètre | Valeur |
+| Parameter | Value |
 |---|---|
-| Constructeur | Grandstream |
-| Modèle | GWN7822P |
+| Manufacturer | Grandstream |
+| Model | GWN7822P |
 | Hostname | SW-CORE |
-| Rôle | Core Switch / Commutation L2 |
+| Role | Core Switch / L2 Switching |
 | Architecture | Baseline — HSRP & Rapid-PVST+ |
-| Routage dynamique | Aucun |
-| VLAN de management | 99 |
-| Adresse de management | 192.168.99.2/24 |
+| Dynamic Routing | None |
+| Management VLAN | 99 |
+| Management Address | 192.168.99.2/24 |
 
 > [!NOTE]
-> Cette documentation présente la configuration de référence sauvegardée avant la migration vers l'architecture de routage dynamique OSPF.
+> This documentation presents the reference configuration backed up before the migration to the OSPF dynamic routing architecture.
 
 ---
 
-## Architecture VLAN & Adressage IP
+## VLAN Architecture & IP Addressing
 
-### Allocation des VLANs
+### VLAN Allocation
 
-| VLAN | Nom | Fonction |
+| VLAN | Name | Purpose |
 |---|---|---|
-| 10 | FAMILLE | Réseau domestique |
-| 50 | CISCO | Transit entre pfSense et les Catalyst 3850 |
-| 99 | MGMT | Réseau de management |
-| 100 | PROXMOX | Environnement de virtualisation |
-| 999 | BLACKHOLE | Isolation des ports inutilisés et VLAN natif |
+| 10 | FAMILLE | Home network |
+| 50 | CISCO | Transit between pfSense and the Catalyst 3850 switches |
+| 99 | MGMT | Management network |
+| 100 | PROXMOX | Virtualization environment |
+| 999 | BLACKHOLE | Unused port isolation and native VLAN |
 
-Les VLANs utilisateurs du laboratoire Cisco (200, 210, 220 et 230) restent au sein de l'infrastructure Cisco.
+The Cisco lab user VLANs (200, 210, 220 and 230) remain within the Cisco infrastructure.
 
-Le Grandstream transporte uniquement les VLANs nécessaires à l'interconnexion de cette infrastructure avec le reste du Homelab.
+The Grandstream carries only the VLANs required to connect this infrastructure to the rest of the Homelab.
 
-### Interfaces de niveau 3
+### Layer 3 Interfaces
 
-| Interface | Adresse IP | Fonction |
+| Interface | IP Address | Purpose |
 |---|---|---|
-| VLAN 1 | — | Administrativement désactivée |
-| VLAN 99 | 192.168.99.2/24 | Management SW-CORE |
-| Loopback1 | — | Aucune adresse IP configurée |
+| VLAN 1 | — | Administratively disabled |
+| VLAN 99 | 192.168.99.2/24 | SW-CORE management |
+| Loopback1 | — | No IP address configured |
 
 ```text
 interface loopback1
@@ -60,39 +60,39 @@ interface vlan99
  ip address 192.168.99.2/24
 ```
 
-Bien que les fonctionnalités de routage IPv4 et IPv6 soient activées globalement, SW-CORE assure principalement la commutation de niveau 2 dans cette architecture.
+Although IPv4 and IPv6 routing capabilities are globally enabled, SW-CORE primarily performs Layer 2 switching in this architecture.
 
-Le VLAN 50 est transporté entre pfSense et les Catalyst 3850 sans interface IP dédiée sur le Grandstream.
+VLAN 50 is carried between pfSense and the Catalyst 3850 switches without a dedicated IP interface on the Grandstream.
 
 ---
 
-## Interconnexions physiques & Trunking
+## Physical Interconnections & Trunking
 
-| Interface | Mode | Fonction |
+| Interface | Mode | Purpose |
 |---|---|---|
-| eth1/0/1 | Trunk 802.1Q | Interconnexion SW-DC1 |
-| eth1/0/2 | Trunk 802.1Q | Interconnexion SW-DC2 |
+| eth1/0/1 | 802.1Q Trunk | SW-DC1 interconnection |
+| eth1/0/2 | 802.1Q Trunk | SW-DC2 interconnection |
 | eth1/0/3 | Access VLAN 99 | Management |
-| eth1/0/4 | Trunk 802.1Q | Uplink Zyxel |
-| eth1/0/8 | Access VLAN 10 | Réseau domestique |
-| eth1/0/21 | Access VLAN 99 | Management Proxmox |
-| eth1/0/22 | Trunk 802.1Q | Réseaux virtuels Proxmox |
-| eth1/0/23–24 | LACP — LAG1 | Interconnexion pfSense |
+| eth1/0/4 | 802.1Q Trunk | Zyxel uplink |
+| eth1/0/8 | Access VLAN 10 | Home network |
+| eth1/0/21 | Access VLAN 99 | Proxmox management |
+| eth1/0/22 | 802.1Q Trunk | Proxmox virtual networks |
+| eth1/0/23–24 | LACP — LAG1 | pfSense interconnection |
 
-### Interconnexion avec les Catalyst 3850
+### Interconnection with the Catalyst 3850 Switches
 
-Les deux Catalyst 3850 sont raccordés au Grandstream au moyen de trunks IEEE 802.1Q dédiés.
+Both Catalyst 3850 switches are connected to the Grandstream through dedicated IEEE 802.1Q trunks.
 
-| Paramètre | SW-DC1 | SW-DC2 |
+| Parameter | SW-DC1 | SW-DC2 |
 |---|---|---|
-| Interface Grandstream | eth1/0/1 | eth1/0/2 |
-| Interface Cisco | Gi1/0/1 | Gi1/0/2 |
-| VLAN de transit | 50 | 50 |
-| VLAN de management | 99 | 99 |
-| VLAN natif | 999 | 999 |
-| Spanning Tree Edge | Désactivé | Désactivé |
+| Grandstream interface | eth1/0/1 | eth1/0/2 |
+| Cisco interface | Gi1/0/1 | Gi1/0/2 |
+| Transit VLAN | 50 | 50 |
+| Management VLAN | 99 | 99 |
+| Native VLAN | 999 | 999 |
+| Spanning Tree Edge | Disabled | Disabled |
 
-**Exemple de configuration — SW-DC1**
+**Configuration Example — SW-DC1**
 
 ```text
 interface eth1/0/1
@@ -104,21 +104,21 @@ interface eth1/0/1
  description "TRUNK_SW-DC1"
 ```
 
-Le VLAN 1 est retiré de la liste des VLANs autorisés et le VLAN 999 est utilisé comme VLAN natif.
+VLAN 1 is removed from the allowed VLAN list, and VLAN 999 is used as the native VLAN.
 
-### Agrégation de liens vers pfSense
+### Link Aggregation to pfSense
 
-La configuration prévoit une agrégation de deux interfaces physiques au sein de l'interface logique LAG1 utilisant le protocole LACP.
+The configuration aggregates two physical interfaces into the logical LAG1 interface using the LACP protocol.
 
-| Paramètre | Configuration |
+| Parameter | Configuration |
 |---|---|
-| Interface logique | LAG1 |
-| Protocole | LACP |
+| Logical interface | LAG1 |
+| Protocol | LACP |
 | Mode | Active |
-| Interfaces membres | eth1/0/23 et eth1/0/24 |
-| Vitesse configurée | 2,5 Gbit/s |
-| VLAN natif | 999 |
-| VLANs autorisés | 10, 50, 99, 100, 999 |
+| Member interfaces | eth1/0/23 and eth1/0/24 |
+| Configured speed | 2.5 Gbit/s |
+| Native VLAN | 999 |
+| Allowed VLANs | 10, 50, 99, 100, 999 |
 | DHCP Snooping | Trusted |
 | Dynamic ARP Inspection | Trusted |
 
@@ -134,41 +134,41 @@ interface lag1
  ip arp inspection trust
 ```
 
-Cette configuration permet de regrouper plusieurs interfaces physiques au sein d'une interface logique et de transporter les différents VLANs de l'infrastructure vers pfSense.
+This configuration allows multiple physical interfaces to be combined into a single logical interface and carries the various infrastructure VLANs to pfSense.
 
-### Interconnexion Proxmox
+### Proxmox Interconnection
 
-Deux interfaces physiques distinctes sont configurées pour l'environnement de virtualisation.
+Two separate physical interfaces are configured for the virtualization environment.
 
-| Interface | Fonction | Configuration |
+| Interface | Purpose | Configuration |
 |---|---|---|
-| eth1/0/21 | Management Proxmox | Access VLAN 99 |
-| eth1/0/22 | Réseaux des machines virtuelles | Trunk 802.1Q |
+| eth1/0/21 | Proxmox management | Access VLAN 99 |
+| eth1/0/22 | Virtual machine networks | 802.1Q Trunk |
 
-Cette séparation permet de distinguer le trafic d'administration de l'hyperviseur du trafic généré par les machines virtuelles.
+This separation distinguishes hypervisor management traffic from traffic generated by virtual machines.
 
 ---
 
-## Transit vers pfSense & Redondance HSRP
+## Transit to pfSense & HSRP Redundancy
 
-### Réseau de transit
+### Transit Network
 
-Le VLAN 50 constitue le réseau de transit partagé entre pfSense et les deux Catalyst 3850.
+VLAN 50 serves as the shared transit network between pfSense and the two Catalyst 3850 switches.
 
-SW-CORE assure la continuité de niveau 2 entre ces équipements.
+SW-CORE provides Layer 2 connectivity between these devices.
 
-| Équipement | Adresse IP | Fonction |
+| Device | IP Address | Purpose |
 |---|---|---|
-| pfSense | 192.168.50.1/24 | Passerelle vers les réseaux externes |
-| SW-DC1 | 192.168.50.10/24 | Interface de transit |
-| SW-DC2 | 192.168.50.11/24 | Interface de transit |
-| HSRP Virtual IP | 192.168.50.254/24 | Next hop redondant pour pfSense |
+| pfSense | 192.168.50.1/24 | Gateway to external networks |
+| SW-DC1 | 192.168.50.10/24 | Transit interface |
+| SW-DC2 | 192.168.50.11/24 | Transit interface |
+| HSRP Virtual IP | 192.168.50.254/24 | Redundant next hop for pfSense |
 
-### Répartition des rôles HSRP
+### HSRP Role Distribution
 
-Les Catalyst 3850 assurent la redondance des passerelles virtuelles et la répartition des rôles actifs.
+The Catalyst 3850 switches provide virtual gateway redundancy and distribute active roles between them.
 
-| VLAN | Passerelle virtuelle | HSRP Active préféré | HSRP Standby |
+| VLAN | Virtual Gateway | Preferred HSRP Active | HSRP Standby |
 |---|---|---|---|
 | 50 | 192.168.50.254 | SW-DC1 | SW-DC2 |
 | 200 | 192.168.200.1 | SW-DC1 | SW-DC2 |
@@ -176,42 +176,42 @@ Les Catalyst 3850 assurent la redondance des passerelles virtuelles et la répar
 | 220 | 192.168.220.1 | SW-DC2 | SW-DC1 |
 | 230 | 192.168.230.1 | SW-DC2 | SW-DC1 |
 
-Pour les VLANs utilisateurs, les rôles HSRP Active et Spanning Tree Root sont alignés afin de limiter les chemins de commutation inutiles.
+For user VLANs, the HSRP Active and Spanning Tree Root roles are aligned to minimize unnecessary switching paths.
 
-### Chemin du trafic sortant
+### Outbound Traffic Path
 
-Les clients du laboratoire Cisco utilisent leur passerelle virtuelle HSRP respective.
+Cisco lab clients use their respective HSRP virtual gateways.
 
-Les Catalyst 3850 assurent ensuite le routage du trafic à destination des réseaux externes au moyen d'une route statique par défaut vers pfSense.
+The Catalyst 3850 switches then route traffic destined for external networks using a static default route toward pfSense.
 
 ```cisco
 ip route 0.0.0.0 0.0.0.0 192.168.50.1
 ```
 
-SW-CORE transporte les trames du VLAN 50 jusqu'au firewall.
+SW-CORE carries VLAN 50 frames to the firewall.
 
-### Chemin du trafic retour
+### Return Traffic Path
 
-Les routes statiques configurées sur pfSense vers les réseaux du laboratoire Cisco utilisent l'adresse virtuelle HSRP `192.168.50.254` comme next hop.
+The static routes configured on pfSense toward the Cisco lab networks use the HSRP virtual IP address `192.168.50.254` as their next hop.
 
-En cas de changement du rôle HSRP Active sur le VLAN 50, le prochain saut configuré sur pfSense reste identique.
+If the HSRP Active role changes on VLAN 50, the next hop configured on pfSense remains unchanged.
 
-Cette conception permet de conserver une passerelle de retour commune aux deux Catalyst 3850.
+This design maintains a common return gateway for both Catalyst 3850 switches.
 
-### Limites de la redondance
+### Redundancy Limitations
 
 > [!NOTE]
-> La redondance HSRP permet de maintenir la disponibilité des passerelles virtuelles en cas de défaillance de l'un des équipements de distribution, sous réserve de la disponibilité des chemins réseau nécessaires.
+> HSRP redundancy maintains the availability of virtual gateways in the event of a distribution device failure, provided that the required network paths remain available.
 >
-> SW-CORE reste toutefois un point unique de défaillance (Single Point of Failure) entre le laboratoire Cisco et pfSense.
+> However, SW-CORE remains a Single Point of Failure between the Cisco lab and pfSense.
 >
-> L'agrégation LACP peut apporter une redondance physique des liens vers pfSense, mais elle ne protège pas contre une défaillance complète du Grandstream.
+> LACP aggregation can provide physical link redundancy toward pfSense, but it does not protect against a complete failure of the Grandstream.
 
 ---
 
 ## Management
 
-L'administration du Grandstream repose sur une SVI dédiée au VLAN 99.
+Grandstream management relies on a dedicated SVI for VLAN 99.
 
 ```text
 interface vlan99
@@ -219,9 +219,9 @@ interface vlan99
  ip address 192.168.99.2/24
 ```
 
-Le réseau de management est partagé entre les différents équipements de l'infrastructure.
+The management network is shared across the various infrastructure devices.
 
-| Équipement | Adresse de management |
+| Device | Management Address |
 |---|---|
 | pfSense | 192.168.99.1 |
 | SW-CORE | 192.168.99.2 |
@@ -229,32 +229,32 @@ Le réseau de management est partagé entre les différents équipements de l'in
 | SW-DC2 | 192.168.99.11 |
 | SW-A1 | 192.168.99.20 |
 | SW-A2 | 192.168.99.21 |
-| Poste de management | 192.168.99.50 |
+| Management workstation | 192.168.99.50 |
 | Proxmox | 192.168.99.100 |
 
-Cette organisation centralise l'administration des équipements réseau et de l'environnement de virtualisation au sein d'un même sous-réseau dédié.
+This design centralizes the administration of network devices and the virtualization environment within a single dedicated subnet.
 
 ---
 
-## Sécurité & Durcissement
+## Security & Hardening
 
-### Contrôle des accès de management
+### Management Access Control
 
-L'accès aux services d'administration du Grandstream est restreint au poste de management au moyen d'une ACL dédiée.
+Access to the Grandstream management services is restricted to the management workstation through a dedicated ACL.
 
-| Paramètre | Configuration |
+| Parameter | Configuration |
 |---|---|
-| ACL active | MGMT_ONLY |
-| Adresse source autorisée | 192.168.99.50/32 |
+| Active ACL | MGMT_ONLY |
+| Authorized source address | 192.168.99.50/32 |
 | SSH | TCP/22 |
 | HTTPS | TCP/443 |
-| Timeout console | 30 minutes |
+| Console timeout | 30 minutes |
 
-Une seconde ACL nommée `LAPTOP_MGMT` est présente dans la configuration. La liste appliquée aux services de management reste `MGMT_ONLY`.
+A second ACL named `LAPTOP_MGMT` is present in the configuration. The access list applied to the management services remains `MGMT_ONLY`.
 
 ### DHCP Snooping & Dynamic ARP Inspection
 
-DHCP Snooping et Dynamic ARP Inspection sont activés sur les VLANs 10 et 100.
+DHCP Snooping and Dynamic ARP Inspection are enabled on VLANs 10 and 100.
 
 ```text
 ip dhcp snooping database flash
@@ -265,17 +265,17 @@ ip arp inspection
 ip arp inspection vlan 10,100
 ```
 
-L'interface logique LAG1 vers pfSense est configurée comme interface de confiance pour les deux mécanismes.
+The logical LAG1 interface toward pfSense is configured as a trusted interface for both mechanisms.
 
-Les trunks vers le switch Zyxel et Proxmox sont également configurés comme interfaces de confiance pour Dynamic ARP Inspection.
+The trunks toward the Zyxel switch and Proxmox are also configured as trusted interfaces for Dynamic ARP Inspection.
 
 ### Port Security & Spanning Tree
 
-Port Security est configuré sur plusieurs interfaces avec apprentissage Sticky et mode de violation Restrict.
+Port Security is configured on several interfaces with Sticky MAC learning and Restrict violation mode.
 
-Les interfaces destinées aux équipements terminaux bénéficient également de protections Spanning Tree adaptées à leur rôle.
+Interfaces intended for end devices also benefit from Spanning Tree protection mechanisms appropriate to their role.
 
-**Exemple de configuration — Port de management**
+**Configuration Example — Management Port**
 
 ```text
 interface eth1/0/3
@@ -288,74 +288,74 @@ interface eth1/0/3
  port-security mac-address sticky
 ```
 
-### Synthèse des mécanismes de sécurité
+### Security Mechanisms Summary
 
-| Mécanisme | Implémentation |
+| Mechanism | Implementation |
 |---|---|
-| Management ACL | Restriction des accès SSH et HTTPS |
-| SSH | Administration distante chiffrée |
-| HTTPS | Administration Web chiffrée |
-| DHCP Snooping | VLANs 10 et 100 |
-| Dynamic ARP Inspection | VLANs 10 et 100 |
-| Port Security | Contrôle des adresses MAC |
-| Sticky MAC Learning | Apprentissage des adresses MAC sécurisées |
-| Restrict Mode | Filtrage des trames en violation |
-| Spanning Tree | Prévention des boucles de niveau 2 |
-| BPDU Guard | Protection des interfaces Edge concernées |
-| VLAN 999 | Isolation des ports inutilisés |
-| VLAN natif | VLAN 999 |
-| Ports inutilisés | Administrativement désactivés |
+| Management ACL | Restricted SSH and HTTPS access |
+| SSH | Encrypted remote administration |
+| HTTPS | Encrypted web administration |
+| DHCP Snooping | VLANs 10 and 100 |
+| Dynamic ARP Inspection | VLANs 10 and 100 |
+| Port Security | MAC address control |
+| Sticky MAC Learning | Secure MAC address learning |
+| Restrict Mode | Filtering of violating frames |
+| Spanning Tree | Layer 2 loop prevention |
+| BPDU Guard | Protection of the relevant Edge interfaces |
+| VLAN 999 | Unused port isolation |
+| Native VLAN | VLAN 999 |
+| Unused ports | Administratively disabled |
 
-Les interfaces eth1/0/5 à eth1/0/7, eth1/0/9 à eth1/0/20 et eth1/0/25 à eth1/0/28 sont affectées au VLAN 999 et administrativement désactivées.
+Interfaces eth1/0/5 through eth1/0/7, eth1/0/9 through eth1/0/20 and eth1/0/25 through eth1/0/28 are assigned to VLAN 999 and administratively disabled.
 
-### Synchronisation horaire
+### Time Synchronization
 
-SW-CORE utilise pfSense comme serveur de référence pour la synchronisation horaire via SNTP.
+SW-CORE uses pfSense as its reference server for time synchronization through SNTP.
 
 ```text
 sntp host 192.168.99.1 port 123
 ```
 
-La synchronisation horaire facilite la corrélation des événements entre les différents équipements lors des investigations réseau et de l'analyse des journaux système.
+Time synchronization facilitates event correlation across different devices during network investigations and system log analysis.
 
 ---
 
-## Évolution de l'architecture
+## Architecture Evolution
 
-Cette première architecture constitue la configuration de référence utilisée avant l'introduction du routage dynamique OSPF dans le Homelab.
+This first architecture serves as the reference configuration used before the introduction of OSPF dynamic routing into the Homelab.
 
-L'architecture suivante fait évoluer le rôle du Grandstream en lui attribuant des responsabilités supplémentaires de niveau 3.
+The subsequent architecture expands the role of the Grandstream by assigning it additional Layer 3 responsibilities.
 
-| Fonction | Architecture Baseline | Architecture OSPF |
+| Feature | Baseline Architecture | OSPF Architecture |
 |---|---|---|
-| Rôle principal | Commutation L2 | Routage L3 et commutation L2 |
-| Management | SVI VLAN 99 | Loopback1 |
-| Adresse de management | 192.168.99.2/24 | 10.255.0.99/32 |
-| Transit pfSense | 192.168.50.0/24 | 192.168.50.0/30 |
-| Interconnexion Cisco | Trunks 802.1Q | Interconnexions OSPF dédiées |
-| Routage dynamique | Aucun | OSPFv2 |
-| Redondance des passerelles Cisco | HSRPv2 | Non déployée |
-| Annonce de route par défaut | Aucune | OSPF External Type 2 |
-| Sélection dynamique des chemins | Aucune | OSPF et ECMP |
-| Route Summarization | Absente | 10.255.0.0/19 |
-| Route de rejet | Absente | Null0 |
+| Primary role | L2 switching | L3 routing and L2 switching |
+| Management | VLAN 99 SVI | Loopback1 |
+| Management address | 192.168.99.2/24 | 10.255.0.99/32 |
+| pfSense transit | 192.168.50.0/24 | 192.168.50.0/30 |
+| Cisco interconnection | 802.1Q trunks | Dedicated OSPF interconnections |
+| Dynamic routing | None | OSPFv2 |
+| Cisco gateway redundancy | HSRPv2 | Not deployed |
+| Default route advertisement | None | OSPF External Type 2 |
+| Dynamic path selection | None | OSPF and ECMP |
+| Route Summarization | None | 10.255.0.0/19 |
+| Discard route | None | Null0 |
 
-Cette évolution permet d'expérimenter deux approches complémentaires de conception réseau, la redondance des passerelles et des chemins de niveau 2 dans la première architecture, puis le routage dynamique multiconstructeur et la convergence de niveau 3 dans la seconde.
+This evolution allows me to experiment with two complementary network design approaches, gateway redundancy and Layer 2 path redundancy in the first architecture, followed by multi-vendor dynamic routing and Layer 3 convergence in the second.
 
-**Architecture suivante**
+**Next Architecture**
 
 [Architecture 02 — Multi-Vendor OSPF Dynamic Routing](/Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/README.md)
 
 ---
 
-## Fichiers de configuration
+## Configuration Files
 
-Cette documentation repose sur la configuration de référence sauvegardée avant la migration vers l'architecture OSPF.
+This documentation is based on the reference configuration backed up before the migration to the OSPF architecture.
 
-Les paramètres présentés correspondent à la configuration enregistrée. Les états opérationnels des interfaces et des protocoles au moment de la sauvegarde ne sont pas tous disponibles.
+The parameters presented reflect the saved configuration. Some operational interface and protocol states at the time of the backup are unavailable.
 
-La configuration publiée a été nettoyée afin de retirer les informations d'authentification et de masquer les identifiants matériels sensibles.
+The published configuration has been sanitized to remove authentication credentials and mask sensitive hardware identifiers.
 
-Elle est destinée à la documentation technique du laboratoire et ne constitue pas une sauvegarde complète permettant une restauration intégrale de l'équipement.
+It is intended for technical laboratory documentation and does not constitute a complete backup suitable for full device restoration.
 
-[Consulter la configuration de SW-CORE](Configs/show_running-config_GS.txt)
+[View the SW-CORE configuration](Configs/show_running-config_GS.txt)
