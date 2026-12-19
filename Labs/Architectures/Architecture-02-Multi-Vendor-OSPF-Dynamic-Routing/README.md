@@ -30,7 +30,7 @@ Cette architecture introduit des liaisons routées de niveau 3, une administrati
 
 ## 🗺️ Topologie réseau
 
-![Multi-Vendor OSPF Topology](/../../../Diagrams/Ospf/multi-vendor-ospf.png)
+![Multi-Vendor OSPF Topology](../../../Diagrams/Ospf/multi-vendor-ospf.png)
 
 *Architecture OSPFv2 multiconstructeur avec optimisation des chemins, interfaces Loopback de management et redondance des liaisons de niveau 3.*
 
