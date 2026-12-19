@@ -1,5 +1,7 @@
 # 🏗️ Architecture 01 — Baseline HSRP / Rapid-PVST+
 
+## Présentation
+
 Cette première itération constitue l'architecture de référence de mon laboratoire Cisco.
 
 Elle repose sur une architecture de type **Collapsed Core**, composée de deux switches Cisco Catalyst 3850 assurant les fonctions de cœur et de distribution, ainsi que de deux switches Cisco Catalyst 2960-X assurant les fonctions d'accès.
