@@ -117,8 +117,6 @@ Les interfaces physiques du Grandstream fonctionnent en mode access, tandis que 
 
 Du côté Cisco, les interconnexions utilisent des interfaces physiques routées configurées avec `no switchport`.
 
-<details>
-<summary>Vérification des interfaces OSPF</summary>
 
 **VLAN 250 — SW-DC1**
 
@@ -128,7 +126,6 @@ Du côté Cisco, les interconnexions utilisent des interfaces physiques routées
 
 ![Interface OSPF VLAN 251](Pictures/SHOW_IP_OSPF_VLAN_251.png)
 
-</details>
 
 ### Voisinages OSPF
 
