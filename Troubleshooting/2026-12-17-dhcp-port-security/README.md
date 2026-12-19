@@ -48,7 +48,7 @@
 
 **Action** — J'ai utilisé le même adaptateur USB-Ethernet sur les trois interfaces et appliqué le filtre d'affichage `dhcp` dans Wireshark afin de comparer les échanges DHCP.
 
-![Échec DHCP sur Gi1/0/13 avant la correction](Screenshots/DHCP_G13_FAIL.webp)
+![Échec DHCP sur Gi1/0/13 avant la correction](Screenshots/DHCP_G13_FAIL.png)
 
 **Résultat** — Sur une période d'environ 130 secondes, le client envoie plusieurs messages DHCP Request, suivis de messages DHCP Discover répétés.
 
