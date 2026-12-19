@@ -58,7 +58,7 @@ Cette première observation confirme l'échec de l'échange DHCP. La capture ré
 
 ### Étape 2 — Vérification des adresses MAC sécurisées
 
-**Action** — La consultation des [compteurs de violations Port Security](./Screenshots/SHOW_PORT_SECURITY_VIOLATION_COUNT.webp) révèle 267 violations sur Gi1/0/2, contre aucune sur Gi1/0/1.
+**Action** — La consultation des [compteurs de violations Port Security](Screenshots/SHOW_PORT_SECURITY_VIOLATION_COUNT.png) révèle 267 violations sur Gi1/0/2, contre aucune sur Gi1/0/1.
 
 Plusieurs autres interfaces présentent également un nombre important de violations.
 
@@ -68,7 +68,7 @@ J'ai ensuite vérifié la table des adresses MAC sécurisées afin d'identifier 
 
 `show port-security address`
 
-![Table des adresses MAC sécurisées de SW-A1](./Screenshots/SHOW_PORT_SECURITY_ADDRESS.webp)
+![Table des adresses MAC sécurisées de SW-A1](Screenshots/SHOW_PORT_SECURITY_ADDRESS.png)
 
 **Résultat** — L'adresse MAC `00e0.4c3c.7730` est toujours enregistrée sur Gi1/0/1 dans le VLAN 110 avec le type `SecureSticky`.
 
@@ -82,7 +82,7 @@ L'association entre cette adresse MAC et son interface d'origine est donc toujou
 
 `show port-security interface gigabitEthernet 1/0/13`
 
-![État détaillé de Port Security sur Gi1/0/13](./Screenshots/SHOW_PORT_SECURITY_G13.webp)
+![État détaillé de Port Security sur Gi1/0/13](Screenshots/SHOW_PORT_SECURITY_G13.png)
 
 **Résultat** — Le champ `Last Source Address:Vlan` indique `00e0.4c3c.7730:110`, ce qui correspond exactement à l'adresse MAC précédemment identifiée sur Gi1/0/1.
 
@@ -149,7 +149,7 @@ L'origine de chaque violation individuelle n'a toutefois pas été vérifiée su
 
 Après la suppression des entrées concernées, j'ai renouvelé le test DHCP sur Gi1/0/13 avec le même adaptateur USB-Ethernet.
 
-![Attribution DHCP réussie sur Gi1/0/13 après la correction](./Screenshots/DHCP_G13_SUCCESS_AFTER_CLEAR_PORT_SECURITY.webp)
+![Attribution DHCP réussie sur Gi1/0/13 après la correction](Screenshots/DHCP_G13_SUCCESS_AFTER_CLEAR_PORT_SECURITY.png)
 
 La capture Wireshark montre désormais un échange DHCP DORA complet après une retransmission du message Discover.
 
@@ -176,10 +176,10 @@ Le serveur DHCP hébergé sur SW-DC1 a correctement attribué l'adresse IPv4 `17
 
 | Étape | Adresses MAC sécurisées | Violations | Observation |
 |---|---:|---:|---|
-| [Avant les tests DHCP](./Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.webp) | 0 | 0 | État initial de l'interface. |
-| [Après les tentatives DHCP infructueuses](./Screenshots/SHOW_PORT_SECURITY_G13_AFTER_DHCP.webp) | 0 | 95 | Augmentation du compteur de violations sans apprentissage de l'adresse MAC. |
+| [Avant les tests DHCP](./Screenshots/SHOW_PORT_SECURITY_G13_BEFORE_DHCP.png) | 0 | 0 | État initial de l'interface. |
+| [Après les tentatives DHCP infructueuses](Screenshots/SHOW_PORT_SECURITY_G13_AFTER_DHCP.png) | 0 | 95 | Augmentation du compteur de violations sans apprentissage de l'adresse MAC. |
 | Pendant l'investigation | 0 | 107 | Identification de l'adresse MAC déjà sécurisée sur Gi1/0/1. |
-| [Après correction et attribution DHCP](./Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.webp) | 1 | 110 | Apprentissage de l'adresse MAC et attribution réussie d'un bail DHCP. |
+| [Après correction et attribution DHCP](Screenshots/SHOW_PORT_SECURITY_AFTER_DHCP_SUCCESS_COUNT.webp) | 1 | 110 | Apprentissage de l'adresse MAC et attribution réussie d'un bail DHCP. |
 
 Le compteur de violations est resté stable à 110 lors des tests suivants.
 
