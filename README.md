@@ -47,8 +47,8 @@ Each iteration has its own documentation covering its topology, addressing schem
 
 | Architecture | Main Technologies | Status | Documentation |
 |---|---|---|---|
-| **01 — High Availability and Switching** | HSRP, Rapid-PVST+, interface tracking, uplink redundancy | ✅ Implemented and validated | [View architecture](Labs/Architectures/Architecture-01-Baseline-HSRP-Rapid-PVST+/README.md) |
-| **02 — Multi-Vendor OSPF Routing** | OSPFv2, Layer 3 switching, path selection, floating static routes | 🟢 Deployed — Additional testing in progress | [View architecture](Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/README.md) |
+| **01 — High Availability and Switching** | HSRP, Rapid-PVST+, interface tracking, uplink redundancy | ✅ Implemented, validated and backed up | [View architecture](Labs/Architectures/Architecture-01-Baseline-HSRP-Rapid-PVST+/README.md) |
+| **02 — Multi-Vendor OSPF Routing** | OSPFv2, Layer 3 switching, path selection, floating static routes | 🟢 Deployed — OSPF failover validated | [View architecture](Labs/Architectures/Architecture-02-Multi-Vendor-OSPF-Dynamic-Routing/README.md) |
 
 ### Global Infrastructure Topology
 
