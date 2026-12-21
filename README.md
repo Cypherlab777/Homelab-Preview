@@ -259,6 +259,88 @@ Detailed configurations and validation procedures for these mechanisms are docum
 
 ## 📋 Roadmap
 
+Following the deployment and validation of the initial network architectures, the next phase of this project will focus on extending the existing infrastructure and developing practical skills in system administration, cybersecurity, monitoring and automation.
+
+The physical network infrastructure and Proxmox VE virtualization platform will serve as the foundation for the following projects.
+
+### 🌐 Network Architecture Expansion — OSPF
+
+Extend the existing multi-vendor OSPF architecture by integrating virtualized Debian-based routers into the physical network.
+
+- Virtualized Linux routers using FRRouting (FRR).
+- OSPF interoperability between Cisco, Grandstream and Linux.
+- Multi-area OSPF deployment.
+- Route summarization and redistribution.
+- Routing policy and path optimization.
+- Network convergence and failure scenario testing.
+- Integration of physical and virtual network environments.
+
+### 🖥️ Windows Server & Active Directory — Enterprise Infrastructure
+
+Design and deploy a simulated enterprise IT infrastructure for a fictional company, reproducing common business requirements and administrative scenarios.
+
+- Enterprise domain design and deployment.
+- Windows Server and Active Directory Domain Services (AD DS).
+- Domain controller redundancy and replication.
+- DNS and DHCP services.
+- Organizational Units (OUs), users and security groups.
+- Group Policy Objects (GPOs).
+- File servers, shared folders and NTFS permissions.
+- Department-based network segmentation.
+- Windows client deployment and domain integration.
+- User lifecycle management and access control.
+- Backup, recovery and troubleshooting scenarios.
+
+### 🐧 Linux System Administration — LFCS
+
+Develop practical Linux system administration skills through dedicated laboratories aligned with the Linux Foundation Certified System Administrator (LFCS) certification objectives.
+
+- Users, groups and permissions.
+- Storage management, filesystems and LVM.
+- Network configuration and routing.
+- Service management with systemd.
+- Firewall configuration and system hardening.
+- Shell scripting and task automation.
+- Containers and application deployment.
+- System maintenance and troubleshooting.
+
+### 🛡️ Linux Infrastructure & Cybersecurity
+
+Design and deploy a centralized security and monitoring infrastructure to improve visibility across the homelab and experiment with defensive cybersecurity practices.
+
+- Linux server deployment and hardening.
+- Centralized log collection and management.
+- Security Information and Event Management (SIEM).
+- Network monitoring and alerting.
+- Intrusion Detection and Prevention Systems (IDS/IPS).
+- Network traffic analysis.
+- Security event correlation and detection.
+- Windows, Linux, firewall and network device log integration.
+- Incident investigation and response scenarios.
+- Security dashboards and reporting.
+
+### 🤖 AI Agent & Infrastructure Automation
+
+Deploy a self-hosted AI agent within a dedicated and isolated network environment to explore artificial intelligence applications in IT infrastructure management.
+
+- Dedicated network segmentation and access control.
+- Linux-based AI agent deployment.
+- Integration with infrastructure monitoring and logging services.
+- Automated log analysis and technical assistance.
+- Infrastructure documentation and knowledge management.
+- Administrative task automation.
+- Security boundaries, permissions and human approval mechanisms.
+
+---
+
+Each project will be progressively documented using the same methodology applied throughout this repository.
+
+**Design → Implementation → Verification → Troubleshooting → Improvement**
+
+Future projects will include architecture diagrams, technical design decisions, sanitized configurations, validation procedures, troubleshooting reports and lessons learned.
+
+This roadmap will evolve as new technical requirements, learning objectives and infrastructure capabilities emerge.
+
 ---
 
 ## 🎯 Project Objectives
